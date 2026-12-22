@@ -14,6 +14,7 @@
   ],
   "version": "0.2.0",
   "dependencies": [
+    "ffmpeg",
     "frontend",
     "http",
     "media_player",
