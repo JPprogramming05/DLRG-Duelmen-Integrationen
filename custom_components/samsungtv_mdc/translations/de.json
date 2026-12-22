@@ -1,0 +1,201 @@
+{
+  "title": "Samsung Flip Integration",
+  "config": {
+    "abort": {
+      "already_configured": "Dieses Display ist bereits eingerichtet.",
+      "reconfigure_successful": "Die Verbindung wurde aktualisiert.",
+      "reauth_successful": "Die Anmeldung wurde aktualisiert.",
+      "unknown_entry": "Der Konfigurationseintrag wurde nicht gefunden."
+    },
+    "error": {
+      "cannot_connect": "Keine gültige MDC-Antwort. Display einschalten und Adresse, TCP-Port, MDC-ID sowie Netzwerkzugriff prüfen.",
+      "invalid_auth": "MDC benötigt eine TLS-PIN oder hat die hinterlegte PIN abgelehnt. Einstellungen für gesichertes MDC am Display prüfen.",
+      "invalid_pin": "4–12 Ziffern (0–9) eingeben oder PIN leer lassen.",
+      "invalid_host": "IP-Adresse oder Hostname ohne URL, Pfad oder Port eingeben.",
+      "unsupported_device": "Das Display hat MDC-Status- und Ein/Aus-Abfrage abgelehnt. MDC-ID und MDC-Unterstützung des Modells prüfen.",
+      "invalid_settings": "Die numerischen Verbindungseinstellungen prüfen.",
+      "unknown": "Unerwarteter Fehler. Details stehen im Home-Assistant-Protokoll."
+    },
+    "step": {
+      "user": {
+        "title": "Samsung Flip Integration",
+        "description": "Display einschalten und die MDC-Verbindung einrichten. Die Integration arbeitet lokal im Netzwerk.",
+        "data": {
+          "host": "IP-Adresse oder Hostname",
+          "display_id": "MDC-Display-ID",
+          "port": "MDC-TCP-Port",
+          "pin": "TLS-PIN (optional)",
+          "scan_interval": "Abfrageintervall (Sekunden)"
+        },
+        "data_description": {
+          "host": "Adresse des Displays ohne http:// und ohne Portangabe.",
+          "display_id": "Muss mit der MDC-ID am Display übereinstimmen, häufig 0 oder 1.",
+          "port": "Standard: 1515. MDC-Steuerport, nicht Browser- oder Smart-TV-Port.",
+          "pin": "Nur für TLS-gesichertes MDC. Beim Bearbeiten: Feld weglassen zum Beibehalten; ausdrücklich leeres Feld schaltet TLS aus.",
+          "scan_interval": "Sekunden zwischen Statusabfragen (15–900)."
+        }
+      },
+      "reconfigure": {
+        "title": "Samsung Flip Integration",
+        "description": "Display einschalten und die MDC-Verbindung einrichten. Die Integration arbeitet lokal im Netzwerk.",
+        "data": {
+          "host": "IP-Adresse oder Hostname",
+          "display_id": "MDC-Display-ID",
+          "port": "MDC-TCP-Port",
+          "pin": "TLS-PIN (optional)",
+          "scan_interval": "Abfrageintervall (Sekunden)"
+        },
+        "data_description": {
+          "host": "Adresse des Displays ohne http:// und ohne Portangabe.",
+          "display_id": "Muss mit der MDC-ID am Display übereinstimmen, häufig 0 oder 1.",
+          "port": "Standard: 1515. MDC-Steuerport, nicht Browser- oder Smart-TV-Port.",
+          "pin": "Nur für TLS-gesichertes MDC. Beim Bearbeiten: Feld weglassen zum Beibehalten; ausdrücklich leeres Feld schaltet TLS aus.",
+          "scan_interval": "Sekunden zwischen Statusabfragen (15–900)."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Samsung Flip Integration",
+        "description": "Display einschalten und die MDC-Verbindung einrichten. Die Integration arbeitet lokal im Netzwerk.",
+        "data": {
+          "host": "IP-Adresse oder Hostname",
+          "display_id": "MDC-Display-ID",
+          "port": "MDC-TCP-Port",
+          "pin": "TLS-PIN (optional)",
+          "scan_interval": "Abfrageintervall (Sekunden)"
+        },
+        "data_description": {
+          "host": "Adresse des Displays ohne http:// und ohne Portangabe.",
+          "display_id": "Muss mit der MDC-ID am Display übereinstimmen, häufig 0 oder 1.",
+          "port": "Standard: 1515. MDC-Steuerport, nicht Browser- oder Smart-TV-Port.",
+          "pin": "Nur für TLS-gesichertes MDC. Beim Bearbeiten: Feld weglassen zum Beibehalten; ausdrücklich leeres Feld schaltet TLS aus.",
+          "scan_interval": "Sekunden zwischen Statusabfragen (15–900)."
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Abfrageintervall",
+        "data": {
+          "scan_interval": "Abfrageintervall (Sekunden)"
+        },
+        "data_description": {
+          "scan_interval": "Sekunden zwischen Statusabfragen (15–900)."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "panel_state": {
+        "name": "Displayzustand",
+        "state": {
+          "off": "Aus",
+          "starting": "Startet",
+          "on": "Ein"
+        }
+      }
+    },
+    "binary_sensor": {
+      "power": {
+        "name": "Display eingeschaltet"
+      }
+    },
+    "button": {
+      "refresh": {
+        "name": "Status aktualisieren"
+      }
+    },
+    "media_player": {
+      "display": {
+        "name": "Display"
+      }
+    },
+    "number": {
+      "manual_lamp": {
+        "name": "Hintergrundbeleuchtung"
+      },
+      "color_temperature": {
+        "name": "Farbtemperatur (100 K)"
+      }
+    },
+    "text": {
+      "ticker_message": {
+        "name": "Laufschrift"
+      }
+    }
+  },
+  "services": {
+    "set_ticker": {
+      "description": "Laufschrift und Einstellungen am Display ändern. Nur verfügbar, wenn das Display diese MDC-Funktion unterstützt. Ein einzelnes Display als Ziel wählen.",
+      "fields": {
+        "background_color": {
+          "description": "Ticker background color. Uses the current value when omitted.",
+          "name": "Background color"
+        },
+        "background_opacity": {
+          "description": "Ticker background opacity. Uses the current value when omitted.",
+          "name": "Background opacity"
+        },
+        "config_entry_id": {
+          "description": "Samsung MDC config entry ID. Only needed when not targeting a ticker sensor.",
+          "name": "Config entry"
+        },
+        "device_id": {
+          "description": "Samsung MDC display device. Only needed when not targeting a ticker sensor.",
+          "name": "Device"
+        },
+        "end_time": {
+          "description": "End time in HH:MM. Defaults to about one to two minutes after start time based on message length.",
+          "name": "End time"
+        },
+        "font_size": {
+          "description": "Ticker font size. Uses the current value when omitted.",
+          "name": "Font size"
+        },
+        "foreground_color": {
+          "description": "Ticker foreground color. Uses the current value when omitted.",
+          "name": "Foreground color"
+        },
+        "foreground_opacity": {
+          "description": "Ticker foreground opacity. Uses the current value when omitted.",
+          "name": "Foreground opacity"
+        },
+        "message": {
+          "description": "Ticker message text. Uses the current value when omitted.",
+          "name": "Message"
+        },
+        "motion_dir": {
+          "description": "Ticker movement direction. Uses the current value when omitted.",
+          "name": "Motion direction"
+        },
+        "motion_on": {
+          "description": "Enable ticker motion. Uses the current value when omitted.",
+          "name": "Motion enabled"
+        },
+        "motion_speed": {
+          "description": "Ticker movement speed. Uses the current value when omitted.",
+          "name": "Motion speed"
+        },
+        "on": {
+          "description": "Turn ticker on. Uses the current value when omitted.",
+          "name": "Enabled"
+        },
+        "pos_horiz": {
+          "description": "Horizontal ticker position. Uses the current value when omitted.",
+          "name": "Horizontal position"
+        },
+        "pos_verti": {
+          "description": "Vertical ticker position. Uses the current value when omitted.",
+          "name": "Vertical position"
+        },
+        "start_time": {
+          "description": "Start time in HH:MM. Defaults to a few seconds from now when omitted or in the past.",
+          "name": "Start time"
+        }
+      },
+      "name": "Laufschrift einstellen"
+    }
+  }
+}

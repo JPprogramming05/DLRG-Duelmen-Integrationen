@@ -1,0 +1,179 @@
+"""Exercise the actual HA configuration flow, including reconfiguration."""
+
+from datetime import timedelta
+from unittest.mock import AsyncMock, patch
+
+import pytest
+from homeassistant.data_entry_flow import FlowResultType
+from pytest_homeassistant_custom_component.common import MockConfigEntry
+from samsung_mdc.exceptions import MDCResponseError, MDCTLSAuthFailed, MDCTLSRequired, NAKError
+
+from custom_components.samsungtv_mdc.config_flow import (
+    InvalidPin,
+    _current_entry_values,
+    _normalized_pin,
+)
+from custom_components.samsungtv_mdc.const import DOMAIN
+
+BASE = {"host": "192.168.1.50", "display_id": 1, "port": 1515, "scan_interval": 30}
+
+
+@pytest.mark.parametrize("pin", ["abc", "123", "１２３４", "12 34", "1234567890123"])
+def test_invalid_pin(pin):
+    with pytest.raises(InvalidPin):
+        _normalized_pin(pin)
+
+
+def test_interval_in_seconds():
+    entry = MockConfigEntry(domain=DOMAIN, data={**BASE, "scan_interval": timedelta(seconds=30)})
+    assert _current_entry_values(entry)["scan_interval"] == 30
+
+
+async def test_user_flow(hass):
+    with (
+        patch("custom_components.samsungtv_mdc.config_flow.SamsungMDCDevice") as cls,
+        patch("custom_components.samsungtv_mdc.async_setup_entry", return_value=True),
+    ):
+        cls.return_value.async_status = AsyncMock(return_value=(1, 20, 0, 33))
+        cls.return_value.async_close = AsyncMock()
+        form = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
+        assert "pin" in [key.schema for key in form["data_schema"].schema]
+        result = await hass.config_entries.flow.async_configure(
+            form["flow_id"], {**BASE, "host": "  FLIP.LOCAL.  ", "pin": "0123"}
+        )
+        await hass.async_block_till_done()
+        assert result["type"] == FlowResultType.CREATE_ENTRY
+        assert result["data"]["host"] == "flip.local"
+        assert result["data"]["pin"] == "0123"
+        cls.return_value.async_close.assert_awaited_once()
+
+
+@pytest.mark.parametrize(
+    ("error", "message"),
+    [
+        (ConnectionRefusedError(), "cannot_connect"),
+        (MDCResponseError("invalid"), "cannot_connect"),
+        (MDCTLSAuthFailed(1), "invalid_auth"),
+        (MDCTLSRequired(), "invalid_auth"),
+        (NAKError(1), "unsupported_device"),
+    ],
+)
+async def test_connection_errors(hass, error, message):
+    with patch("custom_components.samsungtv_mdc.config_flow.SamsungMDCDevice") as cls:
+        cls.return_value.async_status = AsyncMock(side_effect=error)
+        cls.return_value.async_close = AsyncMock()
+        result = await hass.config_entries.flow.async_init(
+            DOMAIN, context={"source": "user"}, data=BASE
+        )
+        assert result["errors"] == {"base": message}
+        cls.return_value.async_close.assert_awaited_once()
+
+
+async def test_duplicate_without_network(hass):
+    entry = MockConfigEntry(domain=DOMAIN, data=BASE, unique_id="192.168.1.50-1")
+    entry.add_to_hass(hass)
+    with patch("custom_components.samsungtv_mdc.config_flow._try_connect") as connect:
+        result = await hass.config_entries.flow.async_init(
+            DOMAIN, context={"source": "user"}, data=BASE
+        )
+        assert result["type"] == FlowResultType.ABORT
+        assert result["reason"] == "already_configured"
+        connect.assert_not_called()
+
+
+async def test_reconfigure_same_display_preserves_pin(hass):
+    entry = MockConfigEntry(domain=DOMAIN, data={**BASE, "pin": "0123"}, unique_id="192.168.1.50-1")
+    entry.add_to_hass(hass)
+    with (
+        patch(
+            "custom_components.samsungtv_mdc.config_flow._try_connect",
+            new=AsyncMock(return_value="Flip"),
+        ),
+        patch(
+            "homeassistant.config_entries.ConfigEntries.async_reload", return_value=True
+        ) as reload,
+    ):
+        result = await hass.config_entries.flow.async_init(
+            DOMAIN,
+            context={"source": "reconfigure", "entry_id": entry.entry_id},
+            data={**BASE, "scan_interval": 45},
+        )
+        await hass.async_block_till_done()
+        assert result["reason"] == "reconfigure_successful"
+        assert entry.data["pin"] == "0123"
+        assert entry.data["scan_interval"] == 45
+        assert reload.call_count == 1
+
+
+async def test_options_offline(hass):
+    entry = MockConfigEntry(domain=DOMAIN, data=BASE)
+    entry.add_to_hass(hass)
+    with patch("custom_components.samsungtv_mdc.config_flow._try_connect") as connect:
+        result = await hass.config_entries.options.async_init(entry.entry_id)
+        result = await hass.config_entries.options.async_configure(
+            result["flow_id"], {"scan_interval": 60}
+        )
+        assert result["type"] == FlowResultType.CREATE_ENTRY
+        assert entry.options["scan_interval"] == 60
+        connect.assert_not_called()
+
+
+async def test_reconfigure_duplicate_is_rejected(hass):
+    first = MockConfigEntry(domain=DOMAIN, data=BASE, unique_id="192.168.1.50-1")
+    second = MockConfigEntry(
+        domain=DOMAIN, data={**BASE, "host": "192.168.1.51"}, unique_id="192.168.1.51-1"
+    )
+    first.add_to_hass(hass)
+    second.add_to_hass(hass)
+    with patch(
+        "custom_components.samsungtv_mdc.config_flow._try_connect",
+        new=AsyncMock(return_value="Flip"),
+    ):
+        result = await hass.config_entries.flow.async_init(
+            DOMAIN, context={"source": "reconfigure", "entry_id": second.entry_id}, data=BASE
+        )
+        assert result["type"] == FlowResultType.ABORT
+        assert result["reason"] == "already_configured"
+        assert second.data["host"] == "192.168.1.51"
+
+
+async def test_reauth_pin_can_be_replaced(hass):
+    entry = MockConfigEntry(domain=DOMAIN, data={**BASE, "pin": "0123"}, unique_id="192.168.1.50-1")
+    entry.add_to_hass(hass)
+    with (
+        patch(
+            "custom_components.samsungtv_mdc.config_flow._try_connect",
+            new=AsyncMock(return_value="Flip"),
+        ),
+        patch("homeassistant.config_entries.ConfigEntries.async_reload", return_value=True),
+    ):
+        result = await hass.config_entries.flow.async_init(
+            DOMAIN, context={"source": "reauth", "entry_id": entry.entry_id}, data=entry.data
+        )
+        assert result["step_id"] == "reauth_confirm"
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], {**BASE, "pin": "5678"}
+        )
+        await hass.async_block_till_done()
+        assert result["reason"] == "reauth_successful"
+        assert entry.data["pin"] == "5678"
+
+
+async def test_reconfigure_can_disable_tls(hass):
+    entry = MockConfigEntry(domain=DOMAIN, data={**BASE, "pin": "0123"}, unique_id="192.168.1.50-1")
+    entry.add_to_hass(hass)
+    with (
+        patch(
+            "custom_components.samsungtv_mdc.config_flow._try_connect",
+            new=AsyncMock(return_value="Flip"),
+        ),
+        patch("homeassistant.config_entries.ConfigEntries.async_reload", return_value=True),
+    ):
+        result = await hass.config_entries.flow.async_init(
+            DOMAIN,
+            context={"source": "reconfigure", "entry_id": entry.entry_id},
+            data={**BASE, "pin": ""},
+        )
+        await hass.async_block_till_done()
+        assert result["reason"] == "reconfigure_successful"
+        assert entry.data["pin"] is None
