@@ -40,8 +40,16 @@ def _options_schema(defaults: dict[str, Any]) -> vol.Schema:
     return vol.Schema(
         {
             vol.Required(CONF_HOST, default=defaults.get(CONF_HOST, "")): str,
-            vol.Required(CONF_DISPLAY_ID, default=defaults.get(CONF_DISPLAY_ID, 1)): vol.All(
-                vol.Coerce(int), vol.Range(min=0, max=254)
+            vol.Required(
+                CONF_DISPLAY_ID,
+                **({"default": defaults[CONF_DISPLAY_ID]} if CONF_DISPLAY_ID in defaults else {}),
+            ): selector.NumberSelector(
+                selector.NumberSelectorConfig(
+                    min=0,
+                    max=254,
+                    step=1,
+                    mode=selector.NumberSelectorMode.BOX,
+                )
             ),
             vol.Required(CONF_PORT, default=defaults.get(CONF_PORT, DEFAULT_PORT)): vol.All(
                 vol.Coerce(int), vol.Range(min=1, max=65535)
@@ -86,7 +94,13 @@ def _normalize(data: dict[str, Any], current: dict[str, Any] | None = None) -> d
             ip_address(settings[CONF_HOST])
         except ValueError as err:
             raise InvalidHost from err
-    settings[CONF_DISPLAY_ID] = int(settings.get(CONF_DISPLAY_ID, 1))
+    try:
+        display_id = float(settings.get(CONF_DISPLAY_ID, 1))
+        if not display_id.is_integer() or not 0 <= display_id <= 254:
+            raise InvalidDisplayID
+        settings[CONF_DISPLAY_ID] = int(display_id)
+    except (TypeError, ValueError, OverflowError) as err:
+        raise InvalidDisplayID from err
     settings[CONF_PORT] = int(settings.get(CONF_PORT, DEFAULT_PORT))
     interval = settings.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL)
     settings[CONF_SCAN_INTERVAL] = int(
@@ -134,6 +148,8 @@ async def validate_input(data: dict[str, Any]) -> dict[str, Any]:
 def _error_key(err: Exception) -> tuple[str, str]:
     if isinstance(err, InvalidPin):
         return CONF_PIN, "invalid_pin"
+    if isinstance(err, InvalidDisplayID):
+        return CONF_DISPLAY_ID, "invalid_display_id"
     if isinstance(err, InvalidHost):
         return CONF_HOST, "invalid_host"
     if isinstance(err, InvalidAuth):
@@ -288,3 +304,7 @@ class InvalidHost(HomeAssistantError):
 
 class UnsupportedDevice(HomeAssistantError):
     """The display rejected both MDC status and power queries."""
+
+
+class InvalidDisplayID(HomeAssistantError):
+    """The MDC display ID must be a whole number in the individual device range."""

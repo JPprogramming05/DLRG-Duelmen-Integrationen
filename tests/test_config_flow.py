@@ -177,3 +177,58 @@ async def test_reconfigure_can_disable_tls(hass):
         await hass.async_block_till_done()
         assert result["reason"] == "reconfigure_successful"
         assert entry.data["pin"] is None
+
+
+async def test_display_id_is_a_required_number_box(hass):
+    import voluptuous as vol
+    from homeassistant.helpers.selector import NumberSelector
+
+    form = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
+    schema = form["data_schema"]
+    field = next(key for key in schema.schema if key.schema == "display_id")
+    number = schema.schema[field]
+    assert isinstance(field, vol.Required)
+    assert field.default is vol.UNDEFINED
+    assert isinstance(number, NumberSelector)
+    assert number.config["mode"] == "box"
+    assert number.config["step"] == 1
+    assert number.config["min"] == 0
+    assert number.config["max"] == 254
+    with pytest.raises(vol.Invalid):
+        schema({key: value for key, value in BASE.items() if key != "display_id"})
+
+
+@pytest.mark.parametrize("display_id", [0, 254])
+async def test_display_id_limits_are_accepted_and_stored_as_integers(hass, display_id):
+    with (
+        patch(
+            "custom_components.samsungtv_mdc.config_flow._try_connect",
+            new=AsyncMock(return_value="Flip"),
+        ),
+        patch("custom_components.samsungtv_mdc.async_setup_entry", return_value=True),
+    ):
+        result = await hass.config_entries.flow.async_init(
+            DOMAIN, context={"source": "user"}, data={**BASE, "display_id": float(display_id)}
+        )
+        await hass.async_block_till_done()
+        assert result["type"] == FlowResultType.CREATE_ENTRY
+        assert result["data"]["display_id"] == display_id
+        assert isinstance(result["data"]["display_id"], int)
+
+
+async def test_fractional_display_id_is_rejected_without_connecting(hass):
+    with patch("custom_components.samsungtv_mdc.config_flow._try_connect") as connect:
+        result = await hass.config_entries.flow.async_init(
+            DOMAIN, context={"source": "user"}, data={**BASE, "display_id": 1.5}
+        )
+        assert result["errors"] == {"display_id": "invalid_display_id"}
+        connect.assert_not_called()
+
+
+def test_reconfigure_keeps_zero_display_id_in_number_box():
+    from custom_components.samsungtv_mdc.config_flow import _options_schema
+
+    schema = _options_schema({**BASE, "display_id": 0})
+    field = next(key for key in schema.schema if key.schema == "display_id")
+    assert field.default() == 0
+    assert schema.schema[field].config["mode"] == "box"

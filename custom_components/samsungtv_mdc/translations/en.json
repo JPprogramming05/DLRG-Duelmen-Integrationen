@@ -1,5 +1,5 @@
 {
-  "title": "Samsung Flip Integration",
+  "title": "DLRG Dülmen Integrationen",
   "config": {
     "abort": {
       "already_configured": "This display is already configured.",
@@ -14,11 +14,12 @@
       "invalid_host": "Enter an IP address or hostname without a URL, path or port.",
       "unsupported_device": "The display rejected both MDC status and power queries. Check its MDC ID and whether this model supports MDC.",
       "invalid_settings": "Check the numeric connection settings.",
-      "unknown": "An unexpected error occurred. Check the Home Assistant log."
+      "unknown": "An unexpected error occurred. Check the Home Assistant log.",
+      "invalid_display_id": "Enter a whole number from 0 to 254."
     },
     "step": {
       "user": {
-        "title": "Samsung Flip Integration",
+        "title": "Add Samsung display",
         "description": "Switch on the display and configure its local MDC connection.",
         "data": {
           "host": "IP address or hostname",
@@ -29,14 +30,14 @@
         },
         "data_description": {
           "host": "The display address, without http:// or a port.",
-          "display_id": "Must match the MDC ID configured on the display, often 0 or 1.",
+          "display_id": "Required: enter the MDC display ID as a whole number from 0 to 254. It must match the display setting, often 0 or 1.",
           "port": "Default: 1515. This is the MDC control port, not the browser or Smart TV port.",
           "pin": "For TLS-secured MDC only. When editing: omit to keep the PIN; submit an empty field to disable TLS.",
           "scan_interval": "Seconds between status updates (15–900)."
         }
       },
       "reconfigure": {
-        "title": "Samsung Flip Integration",
+        "title": "Add Samsung display",
         "description": "Switch on the display and configure its local MDC connection.",
         "data": {
           "host": "IP address or hostname",
@@ -47,14 +48,14 @@
         },
         "data_description": {
           "host": "The display address, without http:// or a port.",
-          "display_id": "Must match the MDC ID configured on the display, often 0 or 1.",
+          "display_id": "Required: enter the MDC display ID as a whole number from 0 to 254. It must match the display setting, often 0 or 1.",
           "port": "Default: 1515. This is the MDC control port, not the browser or Smart TV port.",
           "pin": "For TLS-secured MDC only. When editing: omit to keep the PIN; submit an empty field to disable TLS.",
           "scan_interval": "Seconds between status updates (15–900)."
         }
       },
       "reauth_confirm": {
-        "title": "Samsung Flip Integration",
+        "title": "Add Samsung display",
         "description": "Switch on the display and configure its local MDC connection.",
         "data": {
           "host": "IP address or hostname",
@@ -65,7 +66,7 @@
         },
         "data_description": {
           "host": "The display address, without http:// or a port.",
-          "display_id": "Must match the MDC ID configured on the display, often 0 or 1.",
+          "display_id": "Required: enter the MDC display ID as a whole number from 0 to 254. It must match the display setting, often 0 or 1.",
           "port": "Default: 1515. This is the MDC control port, not the browser or Smart TV port.",
           "pin": "For TLS-secured MDC only. When editing: omit to keep the PIN; submit an empty field to disable TLS.",
           "scan_interval": "Seconds between status updates (15–900)."

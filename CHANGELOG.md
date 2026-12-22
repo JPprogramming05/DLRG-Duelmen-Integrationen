@@ -1,3 +1,12 @@
+# 2026.12.2
+
+- Repository, Dokumentation und Support-Links auf `DLRG-Duelmen-Integrationen` aktualisiert.
+- Sichtbarer Name in Home Assistant und HACS: DLRG Dülmen Integrationen.
+- Bestehende technische Domain und Gerätezuordnungen bleiben erhalten.
+- Display-ID als verpflichtendes Zahlen-Eingabefeld (0–254, ganze Zahlen), ohne vorausgewählten Wert bei neuen Displays.
+- Eigenes Logo unverändert erhalten und zusätzliche Varianten für dunkle Darstellung eingebunden.
+- Update- und Cache-Hinweise für die Logoanzeige dokumentiert.
+
 # 2026.12.1
 
 - Name in Home Assistant und HACS: Samsung Flip Integration.

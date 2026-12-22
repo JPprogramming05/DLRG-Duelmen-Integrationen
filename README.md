@@ -1,23 +1,31 @@
-<p align="center"><img src="custom_components/samsungtv_mdc/brand/icon@2x.png" width="180" alt="Samsung Flip Integration Logo"></p>
+<p align="center"><img src="custom_components/samsungtv_mdc/brand/icon@2x.png" width="180" alt="Eigenes Logo der DLRG Dülmen Integrationen"></p>
 
-# Samsung Flip Integration
+# DLRG Dülmen Integrationen
 
-Samsung Flip und andere Samsung-Displays mit **MDC über TCP/IP** lokal in Home Assistant steuern. Die Erweiterung erscheint in Home Assistant als **Samsung Flip Integration**.
+Gemeinsames Home-Assistant-Repository für die DLRG Dülmen. Eine Installation und gemeinsame Updates bilden die Grundlage für weitere Funktionen.
+
+**Aktuell enthalten:** die lokale Steuerung von Samsung Flip und anderen Samsung-Displays mit **MDC über TCP/IP**. Weitere Gerätetypen und Dienste sind noch nicht implementiert. Die Erweiterung erscheint in HACS beziehungsweise im Marketplace und unter **Geräte & Dienste** als **DLRG Dülmen Integrationen**.
 
 Dies ist eine unabhängige Community-Integration. Die Unterstützung einzelner Befehle hängt vom Displaymodell, seiner Firmware und den aktivierten MDC-Einstellungen ab. Eine eingeschaltete Netzwerkverbindung allein sagt noch nicht aus, ob MDC verfügbar ist. Smart-TV-WebSocket, AirPlay und Miracast werden nicht für die Steuerung verwendet.
 
 ## Installation über den GitHub-Link
 
-Repository: **https://github.com/JPprogramming05/DLRG-Flip-HASS**
+Repository: **https://github.com/JPprogramming05/DLRG-Duelmen-Integrationen**
 
 1. In HACS die **benutzerdefinierten Repositories** öffnen (je nach Version im Drei-Punkte-Menü). Bei Home-Assistant-Versionen mit integriertem Marketplace die entsprechende Repository-Funktion verwenden.
 2. Den Repository-Link einfügen und als Typ **Integration** auswählen.
-3. **Samsung Flip Integration** herunterladen und Home Assistant neu starten.
-4. **Einstellungen → Geräte & Dienste → Integration hinzufügen → Samsung Flip Integration** öffnen.
-5. IP-Adresse, MDC-ID und Port des eingeschalteten Displays eingeben. Standardport: **1515/TCP**. Die ID muss der Einstellung am Display entsprechen, häufig **0 oder 1**.
+3. **DLRG Dülmen Integrationen** herunterladen und Home Assistant neu starten.
+4. **Einstellungen → Geräte & Dienste → Integration hinzufügen → DLRG Dülmen Integrationen** öffnen.
+5. IP-Adresse, MDC-ID und Port des eingeschalteten Displays eingeben. Standardport: **1515/TCP**. Die ID ist ein **verpflichtendes Zahlen-Eingabefeld ohne Schieberegler**, zulässig sind ganze Zahlen von **0 bis 254**. Bei einer neuen Einrichtung ist kein Wert vorausgewählt. Die ID muss der Einstellung am Display entsprechen, häufig **0 oder 1**. Für ein weiteres Display dieselbe Integration erneut hinzufügen.
 6. Eine PIN nur angeben, wenn das Display gesichertes MDC mit TLS verwendet. Eine PIN aktiviert den TLS-Verbindungsaufbau.
 
 Der GitHub-Link gehört in HACS bzw. den Marketplace. Über „Integration hinzufügen“ allein kann Home Assistant keinen beliebigen GitHub-Code herunterladen.
+
+### Update nach der Repository-Umbenennung
+
+Das Repository hieß zuvor `DLRG-Flip-HASS`. Falls HACS noch den alten Namen zeigt oder das Update nicht findet, den neuen Repository-Link in den benutzerdefinierten Repositories hinterlegen und die Repository-Informationen aktualisieren. Version **2026.12.2** oder neuer herunterladen, Home Assistant neu starten und danach die Browserseite vollständig neu laden (`Strg` + `F5`; auf dem Mac `Cmd` + `Shift` + `R`). In der Companion-App den Frontend-Cache zurücksetzen, falls die App diese Funktion anbietet.
+
+Die Integration selbst hieß zuvor **Samsung Flip Integration**. Ihre technische Domain bleibt `samsungtv_mdc`. Bereits eingerichtete Displays müssen für diese Namensänderung nicht gelöscht oder erneut eingerichtet werden. Auch vorhandene Entitäts-IDs und die Aktion `samsungtv_mdc.set_ticker` bleiben erhalten.
 
 ### Vorhandene Samsung-TV-MDC-Installation
 
@@ -59,7 +67,20 @@ Unter **Konfigurieren** lässt sich das Abfrageintervall zwischen 15 und 900 Sek
 
 ## Logo und Versionen
 
-Das eigene Logo liegt unter `custom_components/samsungtv_mdc/brand/` und im Repository-README. Home Assistant unterstützt die lokalen Integrationsbilder ab **2026.3**. Auf älteren Versionen kann ein Standardsymbol erscheinen. Mindestversion für den Integrationscode: **2025.4.0**. Die automatisierten Tests verwenden Home Assistant **2026.2.3**, Python **3.13** und `python-samsung-mdc==1.17.0`. Neuere HA-Versionen und echte Display-Firmware sind damit nicht automatisch verifiziert.
+Das eigene blau-türkise Whiteboard-Logo bleibt erhalten. Es liegt unter `custom_components/samsungtv_mdc/brand/` und wird in diesem README angezeigt. Das Integrationspaket enthält jetzt ausdrücklich alle Varianten für helle und dunkle Oberflächen sowie normale und doppelte Auflösung:
+
+| Verwendung | Helle Darstellung | Dunkle Darstellung |
+| --- | --- | --- |
+| Symbol | `icon.png`, `icon@2x.png` | `dark_icon.png`, `dark_icon@2x.png` |
+| Logo | `logo.png`, `logo@2x.png` | `dark_logo.png`, `dark_logo@2x.png` |
+
+Home Assistant kann diese lokalen Bilder ab **2026.3** in **Geräte & Dienste**, der Integrationsauswahl und der Integrationsseite anzeigen. Lokale Bilder haben Vorrang vor den Herstellerbildern aus dem Home-Assistant-Brands-Verzeichnis. Das gilt auch bei beibehaltener Domain `samsungtv_mdc`. Der Hersteller des physischen Displays bleibt in den Geräteinformationen Samsung.
+
+**Falls weiterhin der Samsung-Schriftzug erscheint:** zuerst auf Version **2026.12.2** oder neuer aktualisieren, Home Assistant neu starten und den Browser- beziehungsweise App-Frontend-Cache wie oben beschrieben aktualisieren. Außerdem prüfen, dass die Dateien tatsächlich in `/config/custom_components/samsungtv_mdc/brand/` installiert wurden und unter **Integration hinzufügen** der Eintrag **DLRG Dülmen Integrationen** ausgewählt wird. Die separate, in Home Assistant integrierte Samsung-Smart-TV-Integration behält ihr Samsung-Logo. Ein Logo auf der Marketplace-Seite vor der Installation kann je nach Marketplace-Version und Katalog zwischengespeichert sein.
+
+Das Logo in der Benutzeroberfläche eurer konkreten Installation ist aus diesem Repository heraus nicht sichtbar überprüfbar. Die automatisierten Tests prüfen die Bilddateien im Installationspaket; die Anzeige läuft über Home Assistants native Unterstützung für lokale Integrationslogos.
+
+Mindestversion für den Integrationscode: **2025.4.0**. Die automatisierten Funktionstests verwenden Home Assistant **2026.2.3**, Python **3.13** und `python-samsung-mdc==1.17.0`. Die lokale Logoanzeige setzt **2026.3 oder neuer** voraus. Neuere HA-Versionen und echte Display-Firmware sind damit nicht automatisch verifiziert.
 
 ## Entwicklung
 

@@ -1,16 +1,16 @@
 {
   "domain": "samsungtv_mdc",
-  "name": "Samsung Flip Integration",
+  "name": "DLRG Dülmen Integrationen",
   "codeowners": [
     "@JPprogramming05"
   ],
   "config_flow": true,
-  "documentation": "https://github.com/JPprogramming05/DLRG-Flip-HASS",
+  "documentation": "https://github.com/JPprogramming05/DLRG-Duelmen-Integrationen",
   "integration_type": "device",
   "iot_class": "local_polling",
-  "issue_tracker": "https://github.com/JPprogramming05/DLRG-Flip-HASS/issues",
+  "issue_tracker": "https://github.com/JPprogramming05/DLRG-Duelmen-Integrationen/issues",
   "requirements": [
     "python-samsung-mdc==1.17.0"
   ],
-  "version": "2026.12.1"
+  "version": "2026.12.2"
 }
