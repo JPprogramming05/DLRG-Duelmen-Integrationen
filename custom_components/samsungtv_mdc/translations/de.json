@@ -1,5 +1,5 @@
 {
-  "title": "DLRG Dülmen Integrationen",
+  "title": "Samsung Flip",
   "config": {
     "abort": {
       "already_configured": "Dieses Display ist bereits eingerichtet.",
@@ -19,7 +19,7 @@
     },
     "step": {
       "user": {
-        "title": "Samsung-Display hinzufügen",
+        "title": "Samsung Flip",
         "description": "Display einschalten und die MDC-Verbindung einrichten. Die Integration arbeitet lokal im Netzwerk.",
         "data": {
           "host": "IP-Adresse oder Hostname",
@@ -37,7 +37,7 @@
         }
       },
       "reconfigure": {
-        "title": "Samsung-Display hinzufügen",
+        "title": "Samsung Flip",
         "description": "Display einschalten und die MDC-Verbindung einrichten. Die Integration arbeitet lokal im Netzwerk.",
         "data": {
           "host": "IP-Adresse oder Hostname",
@@ -55,7 +55,7 @@
         }
       },
       "reauth_confirm": {
-        "title": "Samsung-Display hinzufügen",
+        "title": "Samsung Flip",
         "description": "Display einschalten und die MDC-Verbindung einrichten. Die Integration arbeitet lokal im Netzwerk.",
         "data": {
           "host": "IP-Adresse oder Hostname",

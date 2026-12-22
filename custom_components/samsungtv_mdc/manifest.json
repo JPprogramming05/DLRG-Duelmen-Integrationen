@@ -1,6 +1,6 @@
 {
   "domain": "samsungtv_mdc",
-  "name": "DLRG Dülmen Integrationen",
+  "name": "Samsung Flip",
   "codeowners": [
     "@JPprogramming05"
   ],
@@ -12,5 +12,5 @@
   "requirements": [
     "python-samsung-mdc==1.17.0"
   ],
-  "version": "2026.12.2"
+  "version": "0.1.1"
 }

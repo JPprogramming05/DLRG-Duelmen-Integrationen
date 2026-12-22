@@ -1,3 +1,12 @@
+# 0.1.1
+
+- Neues Versionsschema mit identischer Versionsnummer im Manifest und GitHub-Release.
+- DLRG-Dülmen-Logo in der README proportional auf 600 Pixel Breite skaliert.
+- Aktive Integrationssymbole und Logos durch das bereitgestellte DLRG-Dülmen-Logo ersetzt, auch für dunkle Darstellung.
+- Ursprüngliches blaues Flip-Symbol unverändert im Assets-Ordner aufbewahrt.
+- Name der konkreten Geräteintegration: Samsung Flip. Marketplace-Name bleibt DLRG Dülmen Integrationen.
+- Veröffentlichung eines neuen Versions-Tags erst nach erfolgreichen Tests und Hassfest.
+
 # 2026.12.2
 
 - Repository, Dokumentation und Support-Links auf `DLRG-Duelmen-Integrationen` aktualisiert.
