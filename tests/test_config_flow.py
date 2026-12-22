@@ -232,3 +232,27 @@ def test_reconfigure_keeps_zero_display_id_in_number_box():
     field = next(key for key in schema.schema if key.schema == "display_id")
     assert field.default() == 0
     assert schema.schema[field].config["mode"] == "box"
+
+
+@pytest.mark.parametrize(
+    "error",
+    [
+        TimeoutError("connect timeout"),
+        ConnectionRefusedError(111, "refused"),
+        OSError(113, "no route to host"),
+    ],
+)
+async def test_real_mdc_connect_failure_returns_cannot_connect(hass, caplog, error):
+    """Use the real MDC client, retry logic and finally-block cleanup."""
+    with patch(
+        "samsung_mdc.connection.asyncio.open_connection", new=AsyncMock(side_effect=error)
+    ) as connect:
+        result = await hass.config_entries.flow.async_init(
+            DOMAIN, context={"source": "user"}, data=BASE
+        )
+        assert result["type"] == FlowResultType.FORM
+        assert result["errors"] == {"base": "cannot_connect"}
+        assert connect.await_count == 2
+        assert not any(
+            "Unexpected Samsung Flip setup error" in record.message for record in caplog.records
+        )

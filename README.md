@@ -23,7 +23,7 @@ Der GitHub-Link gehört in HACS bzw. den Marketplace. Über „Integration hinzu
 
 ### Update nach der Repository-Umbenennung
 
-Das Repository hieß zuvor `DLRG-Flip-HASS`. Falls HACS noch den alten Namen zeigt oder das Update nicht findet, den neuen Repository-Link in den benutzerdefinierten Repositories hinterlegen und die Repository-Informationen aktualisieren. Version **0.1.1** herunterladen, Home Assistant neu starten und danach die Browserseite vollständig neu laden (`Strg` + `F5`; auf dem Mac `Cmd` + `Shift` + `R`). In der Companion-App den Frontend-Cache zurücksetzen, falls die App diese Funktion anbietet.
+Das Repository hieß zuvor `DLRG-Flip-HASS`. Falls HACS noch den alten Namen zeigt oder das Update nicht findet, den neuen Repository-Link in den benutzerdefinierten Repositories hinterlegen und die Repository-Informationen aktualisieren. Version **0.1.2** herunterladen, Home Assistant neu starten und danach die Browserseite vollständig neu laden (`Strg` + `F5`; auf dem Mac `Cmd` + `Shift` + `R`). In der Companion-App den Frontend-Cache zurücksetzen, falls die App diese Funktion anbietet.
 
 Die Integration selbst heißt jetzt **Samsung Flip**. Frühere Teststände hießen **Samsung Flip Integration** beziehungsweise **DLRG Dülmen Integrationen**. Ihre technische Domain bleibt `samsungtv_mdc`. Bereits eingerichtete Displays müssen für diese Namensänderung nicht gelöscht oder erneut eingerichtet werden. Auch vorhandene Entitäts-IDs und die Aktion `samsungtv_mdc.set_ticker` bleiben erhalten.
 
@@ -82,11 +82,17 @@ Das zuvor erstellte blaue Flip-Symbol bleibt unverändert unter `custom_componen
 
 Das Integrationspaket enthält `icon.png`, `icon@2x.png`, `logo.png`, `logo@2x.png` sowie die jeweiligen `dark_`-Varianten. Home Assistant unterstützt lokale Integrationslogos ab **2026.3**. Nach einem Update Home Assistant neu starten und danach die Browserseite vollständig neu laden (`Strg` + `F5`; auf dem Mac `Cmd` + `Shift` + `R`). In der Companion-App gegebenenfalls den Frontend-Cache zurücksetzen. Marketplace-Metadaten und Symbole vor der Installation können zusätzlich zwischengespeichert sein.
 
-## Version 0.1.1
+## Verbindungsfehler beim Hinzufügen
 
-Die Versionsnummer des Integrationscodes in `manifest.json` lautet **0.1.1**. Nach erfolgreichen Tests und Hassfest veröffentlicht der GitHub-Workflow den Release mit dem identischen Tag **0.1.1**. Dadurch kann der Marketplace den Release-Namen verwenden; beim Installieren direkt vom Entwicklungszweig kann weiterhin eine Commit-Kennung erscheinen. Die Repository-Informationen bei Bedarf im Marketplace aktualisieren und den Release **0.1.1** auswählen.
+Ein ausgeschaltetes Display oder deaktiviertes MDC über TCP kann beim Hinzufügen einen Verbindungs-Timeout verursachen. Die Ersteinrichtung benötigt eine erreichbare MDC-Verbindung: Display einschalten, TCP/MDC am Gerät aktivieren und Adresse sowie Port prüfen. Ob das Display danach aus dem Standby erreichbar bleibt, hängt vom Modell und seinen Einstellungen ab.
 
-Frühere Teststände verwendeten Kalender-Versionen wie `2026.12.2`. Beim ersten Wechsel auf das neue Versionsschema gegebenenfalls **0.1.1** ausdrücklich als zu installierende Version auswählen. Bereits eingerichtete Displays und ihre Entitätskennungen bleiben erhalten.
+Version **0.1.2** behebt den anschließenden `AttributeError: 'NoneType' object has no attribute 'close'`: Ein nie geöffneter oder bereits geschlossener MDC-Client wird nicht erneut geschlossen. Der tatsächliche Verbindungsfehler erscheint im Einrichtungsdialog als verständliche Meldung. Das Update aktiviert keine abgeschaltete Netzwerkschnittstelle am Display.
+
+## Version 0.1.2
+
+Die Versionsnummer des Integrationscodes in `manifest.json` lautet **0.1.2**. Nach erfolgreichen Tests und Hassfest veröffentlicht der GitHub-Workflow den Release mit dem identischen Tag **0.1.2**. Dadurch kann der Marketplace den Release-Namen verwenden; beim Installieren direkt vom Entwicklungszweig kann weiterhin eine Commit-Kennung erscheinen. Die Repository-Informationen bei Bedarf im Marketplace aktualisieren und den Release **0.1.2** auswählen.
+
+Frühere Teststände verwendeten Kalender-Versionen wie `2026.12.2`. Beim ersten Wechsel auf das neue Versionsschema gegebenenfalls **0.1.2** ausdrücklich als zu installierende Version auswählen. Bereits eingerichtete Displays und ihre Entitätskennungen bleiben erhalten.
 
 Mindestversion für den Integrationscode: **2025.4.0**. Die automatisierten Funktionstests verwenden Home Assistant **2026.2.3**, Python **3.13** und `python-samsung-mdc==1.17.0`. Die lokale Logoanzeige setzt **2026.3 oder neuer** voraus. Die Anzeige eurer konkreten Home-Assistant-Installation und die Steuerung echter Display-Firmware sind damit nicht automatisch verifiziert.
 

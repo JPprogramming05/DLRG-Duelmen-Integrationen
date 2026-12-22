@@ -1,3 +1,11 @@
+# 0.1.2
+
+- Absturz beim Schließen eines nie geöffneten oder bereits geschlossenen MDC-Clients behoben.
+- Verbindungs-Timeouts, abgewiesene Verbindungen und fehlende Netzwerkroute werden im Einrichtungsdialog korrekt als Verbindungsfehler angezeigt.
+- Abgebrochene Verbindungsversuche behalten ihre Abbruchmeldung; die Bereinigung verdeckt den ursprünglichen Fehler nicht mehr.
+- Sechs Regressionstests verwenden die echte MDC-Bibliothek mit simulierten Netzwerkfehlern statt eines vollständig ersetzten MDC-Geräts.
+- Einrichtungshinweise zu eingeschaltetem Display und aktiviertem MDC über TCP ergänzt.
+
 # 0.1.1
 
 - Neues Versionsschema mit identischer Versionsnummer im Manifest und GitHub-Release.

@@ -79,6 +79,10 @@ class SamsungMDCDevice:
             await self._close_client()
 
     async def _close_client(self) -> None:
+        # python-samsung-mdc 1.17.0 close() requires a StreamWriter.
+        # A failed/cancelled connection or a previous close leaves it as None.
+        if self._client.writer is None:
+            return
         try:
             async with asyncio.timeout(2):
                 await self._client.close()

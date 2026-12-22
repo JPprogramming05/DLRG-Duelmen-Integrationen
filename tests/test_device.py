@@ -110,3 +110,45 @@ async def test_actual_mdc_tcp_roundtrip(socket_enabled):
         await server.wait_closed()
         if handlers:
             await asyncio.gather(*handlers)
+
+
+async def test_real_mdc_client_can_be_closed_before_connecting_twice():
+    """The library has no StreamWriter until open_connection succeeds."""
+    d = device()
+    assert d._client.writer is None
+    await d.async_close()
+    await d.async_close()
+    assert d._client.writer is None
+
+
+async def test_real_mdc_read_timeout_survives_retry_and_cleanup():
+    """Keep the original timeout instead of replacing it with a close error."""
+    d = device()
+    with patch(
+        "samsung_mdc.connection.asyncio.open_connection",
+        new=AsyncMock(side_effect=TimeoutError("connect timeout")),
+    ) as connect:
+        with pytest.raises(MDCTimeoutError, match="Connect timeout"):
+            await d.async_status()
+        assert connect.await_count == 2
+        assert d._client.writer is None
+        await d.async_close()
+
+
+async def test_cancelled_connect_keeps_cancellation_and_can_be_closed():
+    """A cancelled connect also has no writer to close."""
+    started = asyncio.Event()
+    never_connected = asyncio.Event()
+
+    async def open_connection(*args, **kwargs):
+        started.set()
+        await never_connected.wait()
+
+    d = device()
+    with patch("samsung_mdc.connection.asyncio.open_connection", side_effect=open_connection):
+        task = asyncio.create_task(d.async_status())
+        await started.wait()
+        task.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await task
+        await d.async_close()

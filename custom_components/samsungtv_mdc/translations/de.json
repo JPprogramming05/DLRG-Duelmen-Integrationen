@@ -8,7 +8,7 @@
       "unknown_entry": "Der Konfigurationseintrag wurde nicht gefunden."
     },
     "error": {
-      "cannot_connect": "Keine gültige MDC-Antwort. Display einschalten und Adresse, TCP-Port, MDC-ID sowie Netzwerkzugriff prüfen.",
+      "cannot_connect": "Keine gültige MDC-Verbindung. Display einschalten und MDC über TCP aktivieren. IP-Adresse, TCP-Port, MDC-ID und Netzwerkzugriff prüfen.",
       "invalid_auth": "MDC benötigt eine TLS-PIN oder hat die hinterlegte PIN abgelehnt. Einstellungen für gesichertes MDC am Display prüfen.",
       "invalid_pin": "4–12 Ziffern (0–9) eingeben oder PIN leer lassen.",
       "invalid_host": "IP-Adresse oder Hostname ohne URL, Pfad oder Port eingeben.",

@@ -8,7 +8,7 @@
       "unknown_entry": "Config entry not found."
     },
     "error": {
-      "cannot_connect": "No valid MDC response. Switch on the display and check its address, TCP port, MDC ID and network access.",
+      "cannot_connect": "No valid MDC connection. Switch on the display and enable MDC over TCP. Check the IP address, TCP port, MDC ID and network access.",
       "invalid_auth": "MDC needs a TLS PIN or rejected the configured PIN. Check secured MDC settings on the display.",
       "invalid_pin": "Use 4–12 ASCII digits or leave the PIN empty.",
       "invalid_host": "Enter an IP address or hostname without a URL, path or port.",
