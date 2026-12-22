@@ -19,7 +19,7 @@ from uuid import uuid4
 import voluptuous as vol
 from aiohttp import web
 from homeassistant.auth.permissions.const import POLICY_CONTROL, POLICY_READ
-from homeassistant.components import frontend, websocket_api
+from homeassistant.components import websocket_api
 from homeassistant.components.http import HomeAssistantView, StaticPathConfig
 from homeassistant.components.media_player import MediaPlayerEntityFeature
 from homeassistant.core import Context, HomeAssistant, ServiceCall, callback
@@ -31,6 +31,7 @@ from homeassistant.helpers.storage import Store
 
 from .announcement_audio import GONG_IDS, AnnouncementError, decode_speech, load_gongs, make_wav
 from .const import DOMAIN
+from .frontend import async_register_card
 
 _LOGGER = logging.getLogger(__name__)
 DATA_KEY = f"{DOMAIN}_announcements"
@@ -660,7 +661,7 @@ async def async_setup_announcements(hass: HomeAssistant):
     version = json.loads(
         await hass.async_add_executor_job((Path(__file__).parent / "manifest.json").read_text)
     )["version"]
-    frontend.add_extra_js_url(hass, f"{ASSET_URL}/dlrg-announcement-card.js?v={version}")
+    await async_register_card(hass, version)
     for command in (ws_get, ws_subscribe, ws_save, ws_delete, ws_send, ws_preview):
         websocket_api.async_register_command(hass, command)
 

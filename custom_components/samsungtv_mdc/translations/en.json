@@ -2,7 +2,7 @@
   "title": "DLRG Dülmen Integration",
   "config": {
     "abort": {
-      "already_configured": "This display is already configured.",
+      "already_configured": "This display or the announcements module is already configured.",
       "reconfigure_successful": "Connection settings updated.",
       "reauth_successful": "Authentication updated.",
       "unknown_entry": "Config entry not found.",
@@ -19,13 +19,6 @@
       "invalid_display_id": "Enter a whole number from 0 to 254."
     },
     "step": {
-      "user": {
-        "title": "DLRG Dülmen Integration",
-        "menu_options": {
-          "display": "Samsung Flip",
-          "announcements": "Announcements"
-        }
-      },
       "reconfigure": {
         "title": "Samsung Flip",
         "description": "Switch on the display and configure its local MDC connection.",
@@ -83,6 +76,14 @@
       "announcements": {
         "title": "Enable announcements",
         "description": "The DLRG announcement dashboard card is loaded automatically. Configure profiles with the card settings dialog. No sidebar panel is added."
+      },
+      "module": {
+        "title": "DLRG Dülmen Integration",
+        "menu_options": {
+          "display": "Samsung Flip",
+          "announcements": "Announcements"
+        },
+        "description": "Choose a function. Announcement profiles are configured on the dashboard card."
       }
     }
   },

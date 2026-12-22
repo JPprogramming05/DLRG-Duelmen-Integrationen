@@ -169,14 +169,13 @@ async def test_announcements_enable_without_a_display_or_mdc_connection(hass):
 
     menu = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
     assert menu["type"] == FlowResultType.MENU
-    assert menu["menu_options"] == ["display", "announcements"]
-    form = await hass.config_entries.flow.async_configure(
-        menu["flow_id"], {"next_step_id": "announcements"}
-    )
-    assert form["step_id"] == "announcements"
+    assert menu["menu_options"] == {"display": "Samsung Flip", "announcements": "Announcements"}
     with patch("custom_components.samsungtv_mdc.SamsungMDCDevice") as mdc:
-        result = await hass.config_entries.flow.async_configure(form["flow_id"], {})
+        result = await hass.config_entries.flow.async_configure(
+            menu["flow_id"], {"next_step_id": "announcements"}
+        )
         await hass.async_block_till_done()
+        assert result["type"] == FlowResultType.CREATE_ENTRY
         assert result["data"] == {"module": "announcements"}
         assert hass.data[DATA_KEY].enabled
         assert hass.services.has_service(DOMAIN, "announce")

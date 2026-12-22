@@ -51,6 +51,37 @@ async def test_user_flow(hass):
         cls.return_value.async_close.assert_awaited_once()
 
 
+@pytest.mark.parametrize(("language", "label"), [("de", "Durchsagen"), ("en", "Announcements")])
+async def test_module_menu_has_explicit_labels_and_real_loaded_translations(hass, language, label):
+    from homeassistant.helpers.translation import async_get_translations
+
+    hass.config.language = language
+    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
+    assert result["type"] == FlowResultType.MENU
+    assert result["step_id"] == "module"
+    assert result["menu_options"] == {"display": "Samsung Flip", "announcements": label}
+    translations = await async_get_translations(hass, language, "config", {DOMAIN})
+    prefix = f"component.{DOMAIN}.config.step."
+    assert translations[prefix + "module.title"] == "DLRG Dülmen Integration"
+    assert translations[prefix + "module.description"]
+    for step in result["menu_options"]:
+        assert translations[prefix + "module.menu_options." + step]
+        assert translations[prefix + step + ".title"]
+
+
+async def test_announcements_module_cannot_be_added_twice(hass):
+    entry = MockConfigEntry(
+        domain=DOMAIN, data={"module": "announcements"}, unique_id="dlrg-announcements"
+    )
+    entry.add_to_hass(hass)
+    menu = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
+    result = await hass.config_entries.flow.async_configure(
+        menu["flow_id"], {"next_step_id": "announcements"}
+    )
+    assert result["type"] == FlowResultType.ABORT
+    assert result["reason"] == "already_configured"
+
+
 @pytest.mark.parametrize(
     ("error", "message"),
     [

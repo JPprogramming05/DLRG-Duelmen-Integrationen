@@ -184,18 +184,24 @@ class SamsungFlipConfigFlow(ConfigFlow, domain=DOMAIN):
         # Preserve direct display configuration calls from existing clients.
         if user_input is not None:
             return await self.async_step_display(user_input)
-        return self.async_show_menu(step_id="user", menu_options=["display", "announcements"])
+        return await self.async_step_module()
+
+    async def async_step_module(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Choose a function independently of display setup translations."""
+        # Explicit labels remain visible even if the client has stale translations.
+        announcements = "Durchsagen" if self.hass.config.language == "de" else "Announcements"
+        return self.async_show_menu(
+            step_id="module",
+            menu_options={"display": "Samsung Flip", "announcements": announcements},
+        )
 
     async def async_step_announcements(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
         await self.async_set_unique_id("dlrg-announcements")
         self._abort_if_unique_id_configured()
-        if user_input is not None:
-            return self.async_create_entry(
-                title="DLRG Durchsagen", data={"module": "announcements"}
-            )
-        return self.async_show_form(step_id="announcements", data_schema=vol.Schema({}))
+        # Selecting the module is enough; profiles are configured on the card.
+        return self.async_create_entry(title="DLRG Durchsagen", data={"module": "announcements"})
 
     async def async_step_display(
         self, user_input: dict[str, Any] | None = None

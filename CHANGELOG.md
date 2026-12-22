@@ -1,3 +1,11 @@
+# 0.2.1
+
+- Dashboard-Karte zusätzlich als native Lovelace-Modulressource registriert. Vorhandene lokale Ressourcen werden auf die neue Version aktualisiert und doppelte Einträge dieser Karte bereinigt; fremde Ressourcen und YAML-Dateien bleiben erhalten.
+- Explizite Menübeschriftungen für Samsung Flip und Durchsagen verhindern leere Auswahlzeilen bei fehlenden oder veralteten Übersetzungen.
+- Eigener Menüschritt für die Funktionsauswahl, damit dort kein alter Display-Einrichtungstext erscheint.
+- Durchsagen werden direkt durch die Auswahl aktiviert; die zusätzliche leere Bestätigungsseite entfällt. Bestehende Durchsageneinträge und Profile bleiben erhalten.
+- Zusätzliche Tests prüfen echte Dashboard-Ressourcen, Updates, YAML-Modus, HTTP-Auslieferung der JavaScript-Datei und geladene Menüübersetzungen.
+
 # 0.2.0
 
 - Neue Dashboard-Karte „DLRG Durchsagen“ mit Einrichtungsdialog und gespeicherten Ansageprofilen. Kein zusätzlicher Seitenleisten-Tab.

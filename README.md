@@ -6,7 +6,7 @@ Ein Repository mit gemeinsamem Update für Samsung-Displays und Durchsagen in Ho
 
 Repository: **https://github.com/JPprogramming05/DLRG-Duelmen-Integrationen**
 
-## Version 0.2.0
+## Version 0.2.1
 
 Die Installation heißt im Marketplace **DLRG Dülmen Integrationen**. Unter **Geräte & Dienste → Integration hinzufügen** heißt sie **DLRG Dülmen Integration**. Das Einrichtungsmenü enthält **Samsung Flip** und **Durchsagen**. Bestehende Display-Einträge und Entitätskennungen bleiben erhalten; die technische Domain lautet weiterhin `samsungtv_mdc`.
 
@@ -15,7 +15,7 @@ Diese Community-Integration wurde nicht vom Home-Assistant-Projekt geprüft. Aut
 ## Installieren / aktualisieren
 
 1. Im Marketplace (oder bei älteren Installationen HACS) das Repository als benutzerdefiniertes Repository vom Typ **Integration** hinzufügen.
-2. Release **0.2.0** installieren. Nach einem Update Home Assistant neu starten und das Frontend vollständig neu laden (`Strg` + `F5`; Mac: `Cmd` + `Shift` + `R`).
+2. Release **0.2.1** installieren. Nach einem Update Home Assistant neu starten und das Frontend vollständig neu laden (`Strg` + `F5`; Mac: `Cmd` + `Shift` + `R`).
 3. Unter **Geräte & Dienste → Integration hinzufügen → DLRG Dülmen Integration** die gewünschte Funktion auswählen.
 
 Die Umbenennung von `DLRG-Flip-HASS` und die früheren Namen „Samsung Flip Integration“ / „Samsung Flip“ ändern die technische Domain nicht. Bereits eingerichtete Displays brauchen nicht gelöscht zu werden. Zwei Repositories mit derselben Domain können nicht parallel installiert werden. Wenn noch das ursprüngliche Samsung-TV-MDC-Repository installiert ist, dessen Download durch dieses Repository ersetzen und die vorhandenen Home-Assistant-Konfigurationseinträge behalten.
@@ -26,12 +26,12 @@ Die ZIP-Datei des Repositorys ist kein Add-on. Bei manueller Installation den Or
 
 ### Einmalig aktivieren
 
-Unter **DLRG Dülmen Integration → Durchsagen** die Aktivierung bestätigen. Diese Funktion benötigt kein Samsung-Display und keine funktionierende MDC-Verbindung.
+Unter **DLRG Dülmen Integration → Durchsagen** die Funktion auswählen. Eine zusätzliche Bestätigungsseite ist nicht erforderlich. Diese Funktion benötigt kein Samsung-Display und keine funktionierende MDC-Verbindung.
 
-Die Integration lädt ihre Dashboard-Karte automatisch. Im gewünschten Dashboard **Bearbeiten → Karte hinzufügen → DLRG Durchsagen** wählen. Falls sie nach einem Neustart und Neuladen nicht angeboten wird, als JavaScript-Modul-Ressource eintragen:
+Die Integration registriert ihre Dashboard-Karte automatisch als JavaScript-Modul in den Dashboard-Ressourcen. Vorhandene Einträge dieser Karte werden aktualisiert, statt bei jedem Update weitere Ressourcen anzulegen. Bei YAML-verwalteten Ressourcen wird die Karte zusätzlich über die Frontend-Modulliste geladen; eure YAML-Dateien werden nicht geändert. Im gewünschten Dashboard **Bearbeiten → Karte hinzufügen → DLRG Durchsagen** wählen. Falls sie nach einem Neustart und Neuladen nicht angeboten wird, als JavaScript-Modul-Ressource eintragen:
 
 ```text
-/dlrg_duelmen/assets/dlrg-announcement-card.js?v=0.2.0
+/dlrg_duelmen/assets/dlrg-announcement-card.js?v=0.2.1
 ```
 
 Für ein manuell konfiguriertes Dashboard:
