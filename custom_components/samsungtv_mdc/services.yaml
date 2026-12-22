@@ -116,3 +116,20 @@ set_ticker:
       required: false
       selector:
         text:
+
+announce:
+  fields:
+    profile_id:
+      required: true
+      selector:
+        text:
+    message:
+      required: false
+      selector:
+        text:
+          multiline: true
+    use_groupalarm:
+      required: false
+      default: false
+      selector:
+        boolean:

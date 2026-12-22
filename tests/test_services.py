@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
+from unittest.mock import AsyncMock
 
 import pytest
 from homeassistant.config_entries import ConfigEntryState
@@ -22,6 +23,11 @@ from custom_components.samsungtv_mdc.const import (
 
 if TYPE_CHECKING:
     from homeassistant.core import HomeAssistant
+
+
+@pytest.fixture(autouse=True)
+def separate_announcement_setup(monkeypatch):
+    monkeypatch.setattr("custom_components.samsungtv_mdc.async_setup_announcements", AsyncMock())
 
 
 class _StubCoordinator:
@@ -44,6 +50,9 @@ class _StubDevice:
 
     async def async_set_ticker(self, data: list) -> None:
         self.calls.append(data)
+
+    async def async_close(self):
+        pass
 
     async def async_ticker(self) -> Any:
         return self._ticker

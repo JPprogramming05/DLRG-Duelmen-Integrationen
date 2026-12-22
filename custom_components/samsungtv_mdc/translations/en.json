@@ -1,11 +1,12 @@
 {
-  "title": "Samsung Flip",
+  "title": "DLRG Dülmen Integration",
   "config": {
     "abort": {
       "already_configured": "This display is already configured.",
       "reconfigure_successful": "Connection settings updated.",
       "reauth_successful": "Authentication updated.",
-      "unknown_entry": "Config entry not found."
+      "unknown_entry": "Config entry not found.",
+      "configure_on_card": "Configure announcements using the settings dialog on the dashboard card."
     },
     "error": {
       "cannot_connect": "No valid MDC connection. Switch on the display and enable MDC over TCP. Check the IP address, TCP port, MDC ID and network access.",
@@ -19,21 +20,10 @@
     },
     "step": {
       "user": {
-        "title": "Samsung Flip",
-        "description": "Switch on the display and configure its local MDC connection.",
-        "data": {
-          "host": "IP address or hostname",
-          "display_id": "MDC display ID",
-          "port": "MDC TCP port",
-          "pin": "TLS PIN (optional)",
-          "scan_interval": "Update interval (seconds)"
-        },
-        "data_description": {
-          "host": "The display address, without http:// or a port.",
-          "display_id": "Required: enter the MDC display ID as a whole number from 0 to 254. It must match the display setting, often 0 or 1.",
-          "port": "Default: 1515. This is the MDC control port, not the browser or Smart TV port.",
-          "pin": "For TLS-secured MDC only. When editing: omit to keep the PIN; submit an empty field to disable TLS.",
-          "scan_interval": "Seconds between status updates (15–900)."
+        "title": "DLRG Dülmen Integration",
+        "menu_options": {
+          "display": "Samsung Flip",
+          "announcements": "Announcements"
         }
       },
       "reconfigure": {
@@ -71,6 +61,28 @@
           "pin": "For TLS-secured MDC only. When editing: omit to keep the PIN; submit an empty field to disable TLS.",
           "scan_interval": "Seconds between status updates (15–900)."
         }
+      },
+      "display": {
+        "title": "Samsung Flip",
+        "description": "Switch on the display and configure its local MDC connection.",
+        "data": {
+          "host": "IP address or hostname",
+          "display_id": "MDC display ID",
+          "port": "MDC TCP port",
+          "pin": "TLS PIN (optional)",
+          "scan_interval": "Update interval (seconds)"
+        },
+        "data_description": {
+          "host": "The display address, without http:// or a port.",
+          "display_id": "Required: enter the MDC display ID as a whole number from 0 to 254. It must match the display setting, often 0 or 1.",
+          "port": "Default: 1515. This is the MDC control port, not the browser or Smart TV port.",
+          "pin": "For TLS-secured MDC only. When editing: omit to keep the PIN; submit an empty field to disable TLS.",
+          "scan_interval": "Seconds between status updates (15–900)."
+        }
+      },
+      "announcements": {
+        "title": "Enable announcements",
+        "description": "The DLRG announcement dashboard card is loaded automatically. Configure profiles with the card settings dialog. No sidebar panel is added."
       }
     }
   },
@@ -85,6 +97,9 @@
           "scan_interval": "Seconds between status updates (15–900)."
         }
       }
+    },
+    "abort": {
+      "configure_on_card": "Configure announcements using the settings dialog on the dashboard card."
     }
   },
   "entity": {
@@ -197,6 +212,24 @@
         }
       },
       "name": "Set ticker"
+    },
+    "announce": {
+      "name": "Play announcement",
+      "description": "Queue an announcement using a saved profile.",
+      "fields": {
+        "profile_id": {
+          "name": "Profile ID",
+          "description": "Saved profile ID, shown in the card settings dialog."
+        },
+        "message": {
+          "name": "Message",
+          "description": "Optional message overriding the profile text."
+        },
+        "use_groupalarm": {
+          "name": "Use GroupAlarm placeholders",
+          "description": "Render placeholders from the configured source entity."
+        }
+      }
     }
   }
 }

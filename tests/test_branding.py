@@ -31,15 +31,15 @@ def test_frontend_brand_image_is_packaged(theme, kind, suffix, size):
 def test_repository_name_and_device_integration_name_are_distinct():
     assert json.loads((ROOT / "hacs.json").read_text())["name"] == "DLRG Dülmen Integrationen"
     manifest = json.loads((INTEGRATION / "manifest.json").read_text())
-    assert manifest["name"] == "Samsung Flip"
+    assert manifest["name"] == "DLRG Dülmen Integration"
     assert re.fullmatch(r"\d+\.\d+\.\d+", manifest["version"])
     assert (ROOT / "CHANGELOG.md").read_text().startswith(f"# {manifest['version']}\n")
     assert f"## Version {manifest['version']}" in (ROOT / "README.md").read_text()
     assert manifest["domain"] == "samsungtv_mdc"
     for lang in ("en", "de"):
         data = json.loads((INTEGRATION / "translations" / f"{lang}.json").read_text())
-        assert data["title"] == "Samsung Flip"
-        assert data["config"]["step"]["user"]["title"] == "Samsung Flip"
+        assert data["title"] == "DLRG Dülmen Integration"
+        assert data["config"]["step"]["display"]["title"] == "Samsung Flip"
 
 
 @pytest.mark.parametrize(

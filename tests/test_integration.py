@@ -160,3 +160,26 @@ async def test_diagnostics_redact_pin_and_address(hass):
     result = await async_get_config_entry_diagnostics(hass, entry)
     assert result["data"]["pin"] == "**REDACTED**"
     assert result["data"]["host"] == "**REDACTED**"
+
+
+async def test_announcements_enable_without_a_display_or_mdc_connection(hass):
+    from homeassistant.data_entry_flow import FlowResultType
+
+    from custom_components.samsungtv_mdc.announcements import DATA_KEY
+
+    menu = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
+    assert menu["type"] == FlowResultType.MENU
+    assert menu["menu_options"] == ["display", "announcements"]
+    form = await hass.config_entries.flow.async_configure(
+        menu["flow_id"], {"next_step_id": "announcements"}
+    )
+    assert form["step_id"] == "announcements"
+    with patch("custom_components.samsungtv_mdc.SamsungMDCDevice") as mdc:
+        result = await hass.config_entries.flow.async_configure(form["flow_id"], {})
+        await hass.async_block_till_done()
+        assert result["data"] == {"module": "announcements"}
+        assert hass.data[DATA_KEY].enabled
+        assert hass.services.has_service(DOMAIN, "announce")
+        mdc.assert_not_called()
+        assert await hass.config_entries.async_unload(result["result"].entry_id)
+        assert not hass.data[DATA_KEY].enabled

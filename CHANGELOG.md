@@ -1,3 +1,14 @@
+# 0.2.0
+
+- Neue Dashboard-Karte „DLRG Durchsagen“ mit Einrichtungsdialog und gespeicherten Ansageprofilen. Kein zusätzlicher Seitenleisten-Tab.
+- Wahl von Lautsprechern, vorhandener TTS-Stimme (z. B. Piper), Text, Lautstärke und Wiedergabemodus.
+- Fünf eigene Eingangstöne mit Browser-Vorschau; Gong und Sprache werden zu einer WAV-Datei zusammengefügt.
+- Vollständige Vorhörfunktion im Browser ohne Lautsprecherausgabe; danach kann exakt die geprüfte Audiodatei gesendet werden, auch wenn sich GroupAlarm-Daten zwischenzeitlich ändern.
+- Optionale serverseitige GroupAlarm-Automatik über vorhandene Home-Assistant-Entitäten, mit Meldungs-/Auslöseattribut, Platzhaltern, Duplikatprüfung und Mindestabstand.
+- Begrenzte Ansagewarteschlange, geschützte Profilverwaltung, Berechtigungsprüfung und kurzlebige Audio-Adressen.
+- Durchsagen können unabhängig von einer Samsung-Display-Verbindung aktiviert werden. Die Integration heißt wieder DLRG Dülmen Integration; das Einrichtungsmenü enthält Samsung Flip und Durchsagen.
+- Automatische Kartenbereitstellung, zusätzliche Backend-/Frontend-Tests und Audio-Rundlaufprüfung mit Home Assistants TTS-Schnittstelle und FFmpeg.
+
 # 0.1.2
 
 - Absturz beim Schließen eines nie geöffneten oder bereits geschlossenen MDC-Clients behoben.

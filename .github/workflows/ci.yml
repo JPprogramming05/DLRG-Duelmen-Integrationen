@@ -16,7 +16,21 @@ jobs:
       - run: uv pip install --system --override tests/constraints.txt -r requirements_test.txt
       - run: ruff check .
       - run: ruff format --check .
+      - name: Install audio conversion tool
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg
       - run: pytest -q
+  frontend-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm test
   hassfest:
     runs-on: ubuntu-latest
     steps:
@@ -24,7 +38,7 @@ jobs:
       - uses: home-assistant/actions/hassfest@master
   release:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [tests, hassfest]
+    needs: [tests, frontend-tests, hassfest]
     permissions:
       contents: write
     runs-on: ubuntu-latest

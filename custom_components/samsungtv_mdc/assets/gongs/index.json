@@ -1,0 +1,32 @@
+[
+  {
+    "id": "doppelgong",
+    "name": "Doppelgong",
+    "duration": 1.65,
+    "file": "doppelgong.wav"
+  },
+  {
+    "id": "dreiklang",
+    "name": "Dreiklang",
+    "duration": 1.85,
+    "file": "dreiklang.wav"
+  },
+  {
+    "id": "wachgong",
+    "name": "Tiefer Wachgong",
+    "duration": 2.25,
+    "file": "wachgong.wav"
+  },
+  {
+    "id": "hinweis",
+    "name": "Kurzer Hinweis",
+    "duration": 1.1,
+    "file": "hinweis.wav"
+  },
+  {
+    "id": "aufruf",
+    "name": "Sanfter Aufruf",
+    "duration": 2.2,
+    "file": "aufruf.wav"
+  }
+]

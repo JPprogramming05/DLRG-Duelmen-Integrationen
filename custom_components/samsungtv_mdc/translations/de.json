@@ -1,11 +1,12 @@
 {
-  "title": "Samsung Flip",
+  "title": "DLRG Dülmen Integration",
   "config": {
     "abort": {
       "already_configured": "Dieses Display ist bereits eingerichtet.",
       "reconfigure_successful": "Die Verbindung wurde aktualisiert.",
       "reauth_successful": "Die Anmeldung wurde aktualisiert.",
-      "unknown_entry": "Der Konfigurationseintrag wurde nicht gefunden."
+      "unknown_entry": "Der Konfigurationseintrag wurde nicht gefunden.",
+      "configure_on_card": "Durchsagen bitte über „Einrichten“ auf der Dashboard-Karte konfigurieren."
     },
     "error": {
       "cannot_connect": "Keine gültige MDC-Verbindung. Display einschalten und MDC über TCP aktivieren. IP-Adresse, TCP-Port, MDC-ID und Netzwerkzugriff prüfen.",
@@ -19,21 +20,10 @@
     },
     "step": {
       "user": {
-        "title": "Samsung Flip",
-        "description": "Display einschalten und die MDC-Verbindung einrichten. Die Integration arbeitet lokal im Netzwerk.",
-        "data": {
-          "host": "IP-Adresse oder Hostname",
-          "display_id": "MDC-Display-ID",
-          "port": "MDC-TCP-Port",
-          "pin": "TLS-PIN (optional)",
-          "scan_interval": "Abfrageintervall (Sekunden)"
-        },
-        "data_description": {
-          "host": "Adresse des Displays ohne http:// und ohne Portangabe.",
-          "display_id": "Pflichtfeld: MDC-ID direkt als ganze Zahl zwischen 0 und 254 eingeben. Sie muss der ID am Display entsprechen, häufig 0 oder 1.",
-          "port": "Standard: 1515. MDC-Steuerport, nicht Browser- oder Smart-TV-Port.",
-          "pin": "Nur für TLS-gesichertes MDC. Beim Bearbeiten: Feld weglassen zum Beibehalten; ausdrücklich leeres Feld schaltet TLS aus.",
-          "scan_interval": "Sekunden zwischen Statusabfragen (15–900)."
+        "title": "DLRG Dülmen Integration",
+        "menu_options": {
+          "display": "Samsung Flip",
+          "announcements": "Durchsagen"
         }
       },
       "reconfigure": {
@@ -71,6 +61,28 @@
           "pin": "Nur für TLS-gesichertes MDC. Beim Bearbeiten: Feld weglassen zum Beibehalten; ausdrücklich leeres Feld schaltet TLS aus.",
           "scan_interval": "Sekunden zwischen Statusabfragen (15–900)."
         }
+      },
+      "display": {
+        "title": "Samsung Flip",
+        "description": "Display einschalten und die MDC-Verbindung einrichten. Die Integration arbeitet lokal im Netzwerk.",
+        "data": {
+          "host": "IP-Adresse oder Hostname",
+          "display_id": "MDC-Display-ID",
+          "port": "MDC-TCP-Port",
+          "pin": "TLS-PIN (optional)",
+          "scan_interval": "Abfrageintervall (Sekunden)"
+        },
+        "data_description": {
+          "host": "Adresse des Displays ohne http:// und ohne Portangabe.",
+          "display_id": "Pflichtfeld: MDC-ID direkt als ganze Zahl zwischen 0 und 254 eingeben. Sie muss der ID am Display entsprechen, häufig 0 oder 1.",
+          "port": "Standard: 1515. MDC-Steuerport, nicht Browser- oder Smart-TV-Port.",
+          "pin": "Nur für TLS-gesichertes MDC. Beim Bearbeiten: Feld weglassen zum Beibehalten; ausdrücklich leeres Feld schaltet TLS aus.",
+          "scan_interval": "Sekunden zwischen Statusabfragen (15–900)."
+        }
+      },
+      "announcements": {
+        "title": "Durchsagen aktivieren",
+        "description": "Die Dashboard-Karte „DLRG Durchsagen“ wird automatisch geladen. Profile werden anschließend über „Einrichten“ auf der Karte konfiguriert. Es wird kein Seitenleisten-Tab angelegt."
       }
     }
   },
@@ -85,6 +97,9 @@
           "scan_interval": "Sekunden zwischen Statusabfragen (15–900)."
         }
       }
+    },
+    "abort": {
+      "configure_on_card": "Durchsagen bitte über „Einrichten“ auf der Dashboard-Karte konfigurieren."
     }
   },
   "entity": {
@@ -197,6 +212,24 @@
         }
       },
       "name": "Laufschrift einstellen"
+    },
+    "announce": {
+      "name": "Durchsage ausgeben",
+      "description": "Ein gespeichertes Ansageprofil über die serverseitige Warteschlange ausgeben.",
+      "fields": {
+        "profile_id": {
+          "name": "Profil-ID",
+          "description": "ID des gespeicherten Profils. Sie steht im Einrichtungsdialog der Karte."
+        },
+        "message": {
+          "name": "Text",
+          "description": "Optionaler Text statt des Standardtexts."
+        },
+        "use_groupalarm": {
+          "name": "GroupAlarm-Platzhalter verwenden",
+          "description": "Platzhalter aus der konfigurierten Quellentität einsetzen."
+        }
+      }
     }
   }
 }

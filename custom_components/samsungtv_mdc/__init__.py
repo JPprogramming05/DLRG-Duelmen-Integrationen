@@ -19,6 +19,8 @@ from homeassistant.util import dt as dt_util
 from samsung_mdc.commands import TICKER
 from samsung_mdc.exceptions import MDCError, MDCTLSAuthFailed, MDCTLSRequired
 
+from .announcements import DATA_KEY as ANNOUNCEMENTS_KEY
+from .announcements import async_setup_announcements
 from .const import (
     CONF_DISPLAY_ID,
     CONF_PIN,
@@ -71,11 +73,16 @@ def _entry_value(entry: ConfigEntry, key: str, default: Any) -> Any:
 async def async_setup(hass: HomeAssistant, _config: ConfigType) -> bool:
     """Set up the Samsung MDC integration."""
     _async_register_services(hass)
+    await async_setup_announcements(hass)
     return True
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: SamsungTVMDCConfigEntry) -> bool:
     """Set up Samsung Flip Integration from a config entry."""
+    if entry.data.get("module") == "announcements":
+        entry.runtime_data = None
+        await hass.data[ANNOUNCEMENTS_KEY].async_enable()
+        return True
     host = _entry_value(entry, CONF_HOST, entry.data[CONF_HOST])
     display_id = int(_entry_value(entry, CONF_DISPLAY_ID, entry.data[CONF_DISPLAY_ID]))
     port = int(_entry_value(entry, CONF_PORT, entry.data.get(CONF_PORT, DEFAULT_PORT)))
@@ -118,6 +125,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: SamsungTVMDCConfigEntry)
 
 async def async_unload_entry(hass: HomeAssistant, entry: SamsungTVMDCConfigEntry) -> bool:
     """Unload a config entry."""
+    if entry.data.get("module") == "announcements":
+        await hass.data[ANNOUNCEMENTS_KEY].async_disable()
+        return True
     unload_ok = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
 
     if unload_ok and getattr(entry, "runtime_data", None):

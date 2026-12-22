@@ -36,7 +36,10 @@ async def test_user_flow(hass):
     ):
         cls.return_value.async_status = AsyncMock(return_value=(1, 20, 0, 33))
         cls.return_value.async_close = AsyncMock()
-        form = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
+        menu = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
+        form = await hass.config_entries.flow.async_configure(
+            menu["flow_id"], {"next_step_id": "display"}
+        )
         assert "pin" in [key.schema for key in form["data_schema"].schema]
         result = await hass.config_entries.flow.async_configure(
             form["flow_id"], {**BASE, "host": "  FLIP.LOCAL.  ", "pin": "0123"}
@@ -183,7 +186,10 @@ async def test_display_id_is_a_required_number_box(hass):
     import voluptuous as vol
     from homeassistant.helpers.selector import NumberSelector
 
-    form = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
+    menu = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
+    form = await hass.config_entries.flow.async_configure(
+        menu["flow_id"], {"next_step_id": "display"}
+    )
     schema = form["data_schema"]
     field = next(key for key in schema.schema if key.schema == "display_id")
     number = schema.schema[field]

@@ -12,6 +12,16 @@ async def async_get_config_entry_diagnostics(
     hass: HomeAssistant, entry: SamsungTVMDCConfigEntry
 ) -> dict:
     """Never include TLS PINs or identifying device addresses in diagnostics."""
+    if entry.data.get("module") == "announcements":
+        from .announcements import DATA_KEY
+
+        manager = hass.data[DATA_KEY]
+        return {
+            "module": "announcements",
+            "enabled": manager.enabled,
+            "profile_count": len(manager.profiles),
+            "queued": manager.queue.qsize(),
+        }
     runtime = entry.runtime_data
     return {
         "data": async_redact_data(dict(entry.data), {"host", "pin"}),

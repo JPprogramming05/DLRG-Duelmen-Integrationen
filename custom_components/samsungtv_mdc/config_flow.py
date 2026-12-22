@@ -172,6 +172,8 @@ class SamsungFlipConfigFlow(ConfigFlow, domain=DOMAIN):
         for entry in self._async_current_entries(include_ignore=False):
             if entry.entry_id == self.context.get("entry_id"):
                 continue
+            if entry.data.get("module") == "announcements":
+                continue
             current = _current_entry_values(entry)
             if all(
                 current[key] == settings[key] for key in (CONF_HOST, CONF_PORT, CONF_DISPLAY_ID)
@@ -179,6 +181,25 @@ class SamsungFlipConfigFlow(ConfigFlow, domain=DOMAIN):
                 raise AbortFlow("already_configured")
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        # Preserve direct display configuration calls from existing clients.
+        if user_input is not None:
+            return await self.async_step_display(user_input)
+        return self.async_show_menu(step_id="user", menu_options=["display", "announcements"])
+
+    async def async_step_announcements(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        await self.async_set_unique_id("dlrg-announcements")
+        self._abort_if_unique_id_configured()
+        if user_input is not None:
+            return self.async_create_entry(
+                title="DLRG Durchsagen", data={"module": "announcements"}
+            )
+        return self.async_show_form(step_id="announcements", data_schema=vol.Schema({}))
+
+    async def async_step_display(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
         errors = {}
         if user_input is not None:
             try:
@@ -199,7 +220,7 @@ class SamsungFlipConfigFlow(ConfigFlow, domain=DOMAIN):
             else:
                 return self.async_create_entry(title=info["title"], data=info["settings"])
         return self.async_show_form(
-            step_id="user", data_schema=_options_schema(user_input or {}), errors=errors
+            step_id="display", data_schema=_options_schema(user_input or {}), errors=errors
         )
 
     async def async_step_reconfigure(
@@ -221,6 +242,8 @@ class SamsungFlipConfigFlow(ConfigFlow, domain=DOMAIN):
         entry = self.hass.config_entries.async_get_entry(self.context.get("entry_id", ""))
         if entry is None:
             return self.async_abort(reason="unknown_entry")
+        if entry.data.get("module") == "announcements":
+            return self.async_abort(reason="configure_on_card")
         current = _current_entry_values(entry)
         errors = {}
         if user_input is not None:
@@ -269,6 +292,8 @@ class SamsungFlipOptionsFlow(OptionsFlow):
         self._entry = entry
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        if self._entry.data.get("module") == "announcements":
+            return self.async_abort(reason="configure_on_card")
         if user_input is not None:
             options = dict(self._entry.options)
             options[CONF_SCAN_INTERVAL] = user_input[CONF_SCAN_INTERVAL]
