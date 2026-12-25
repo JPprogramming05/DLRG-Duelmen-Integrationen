@@ -60,3 +60,19 @@ test('entity changes update the signal while unrelated state changes preserve th
 test('visual editor selects a NINA source and preserves the card type',()=>{
  const s=setup();s.hass.states['binary_sensor.display']={entity_id:'binary_sensor.display',state:'on',attributes:{}};const editor=s.w.document.createElement('dlrg-nina-card-editor');editor.setConfig({type:'custom:dlrg-nina-ampel-horizontal'});editor.hass=s.hass;const select=editor.shadowRoot.querySelector('#entity');assert.equal(select.options.length,2);let config;editor.addEventListener('config-changed',e=>config=e.detail.config);select.value=ENTITY;select.dispatchEvent(new s.w.Event('change'));assert.equal(config.type,'custom:dlrg-nina-ampel-horizontal');assert.equal(config.entity,ENTITY);s.dom.window.close();
 });
+
+test('current entity-first picker receives all three NINA suggestions',()=>{
+ const s=setup();const suggestions=s.w.customCards.map(card=>card.getEntitySuggestion(s.hass,ENTITY));
+ assert.equal(suggestions.length,3);for(const suggestion of suggestions){assert.equal(suggestion.config.entity,ENTITY);assert.match(suggestion.config.type,/^custom:dlrg-nina-ampel-/);}
+ assert.equal(s.w.customCards[0].getEntitySuggestion(s.hass,'light.unrelated'),null);s.dom.window.close();
+});
+test('related NINA sensors resolve to the warning source on the same device',()=>{
+ const s=setup();s.hass.states['sensor.nina_severity']={entity_id:'sensor.nina_severity',state:'severe',attributes:{}};
+ s.hass.entities={[ENTITY]:{device_id:'nina1'},'sensor.nina_severity':{device_id:'nina1'},'sensor.other':{device_id:'other'}};
+ assert.equal(s.w.customCards[0].getEntitySuggestion(s.hass,'sensor.nina_severity').config.entity,ENTITY);
+ assert.equal(s.w.customCards[0].getEntitySuggestion(s.hass,'sensor.other'),null);s.dom.window.close();
+});
+test('old announcement entry is removed in place without dropping third-party cards',()=>{
+ const s=setup();const registry=s.w.customCards;registry.push({type:'dlrg-announcement-card'},{type:'third-party'});
+ s.w.eval(source);assert.equal(s.w.customCards,registry);assert.equal(registry.some(card=>card.type==='dlrg-announcement-card'),false);assert.equal(registry.some(card=>card.type==='third-party'),true);assert.equal(registry.filter(card=>card.type.startsWith('dlrg-nina-')).length,3);s.dom.window.close();
+});

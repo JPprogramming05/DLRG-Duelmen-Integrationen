@@ -1,11 +1,14 @@
 """Supported registry migration and removal of the discontinued card."""
 
+import asyncio
 from urllib.parse import urlsplit
 
 from homeassistant.components import frontend
 from homeassistant.components.lovelace import LOVELACE_DATA
 from homeassistant.components.lovelace.resources import ResourceStorageCollection
 from homeassistant.config_entries import ConfigEntryState
+from homeassistant.const import EVENT_COMPONENT_LOADED, EVENT_HOMEASSISTANT_STOP
+from homeassistant.core import callback
 from homeassistant.exceptions import ConfigEntryNotReady
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
@@ -17,26 +20,55 @@ OLD_CARD_PATH = "/dlrg_duelmen/assets/dlrg-announcement-card.js"
 
 
 def _old_card(url):
-    parts = urlsplit(url)
-    return not parts.netloc and not parts.scheme and parts.path == OLD_CARD_PATH
+    try:
+        parts = urlsplit(url)
+    except (ValueError, TypeError):
+        return False
+    return (
+        parts.scheme in {"", "http", "https"}
+        and parts.path.rsplit("/", 1)[-1] == "dlrg-announcement-card.js"
+    )
+
+
+@callback
+def async_install_legacy_cleanup_listener(hass):
+    """An old display component can re-register its card after our own setup."""
+    key = f"{DOMAIN}_legacy_cleanup_listener"
+    if key in hass.data:
+        return
+
+    async def component_loaded(event):
+        if event.data.get("component") == LEGACY_DOMAIN:
+            await async_cleanup_announcements(hass)
+
+    unsubscribe = hass.bus.async_listen(EVENT_COMPONENT_LOADED, component_loaded)
+    hass.data[key] = unsubscribe
+
+    @callback
+    def stop(event):
+        unsubscribe()
+
+    hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STOP, stop)
 
 
 async def async_cleanup_announcements(hass):
-    """Stop removed announcement entries; keep their stored profiles as a backup."""
-    for entry in list(hass.config_entries.async_entries(LEGACY_DOMAIN)):
-        if entry.data.get("module") == "announcements":
-            await hass.config_entries.async_remove(entry.entry_id)
-    if hass.services.has_service(LEGACY_DOMAIN, "announce"):
-        hass.services.async_remove(LEGACY_DOMAIN, "announce")
-    resources = hass.data[LOVELACE_DATA].resources
-    if isinstance(resources, ResourceStorageCollection):
-        await resources.async_get_info()
-        for item in list(resources.async_items()):
-            if _old_card(item["url"]):
-                await resources.async_delete_item(item["id"])
-    for url in list(hass.data[frontend.DATA_EXTRA_MODULE_URL].urls):
-        if _old_card(url):
-            frontend.remove_extra_js_url(hass, url)
+    """Stop removed entries and retire only our old card's resources."""
+    lock = hass.data.setdefault(f"{DOMAIN}_legacy_cleanup_lock", asyncio.Lock())
+    async with lock:
+        for entry in list(hass.config_entries.async_entries(LEGACY_DOMAIN)):
+            if entry.data.get("module") == "announcements":
+                await hass.config_entries.async_remove(entry.entry_id)
+        if hass.services.has_service(LEGACY_DOMAIN, "announce"):
+            hass.services.async_remove(LEGACY_DOMAIN, "announce")
+        resources = hass.data[LOVELACE_DATA].resources
+        if isinstance(resources, ResourceStorageCollection):
+            await resources.async_get_info()
+            for item in list(resources.async_items()):
+                if _old_card(item["url"]):
+                    await resources.async_delete_item(item["id"])
+        for url in list(hass.data[frontend.DATA_EXTRA_MODULE_URL].urls):
+            if _old_card(url):
+                frontend.remove_extra_js_url(hass, url)
 
 
 async def async_migrate_display(hass, entry):

@@ -8,7 +8,14 @@
   const LEVELS = {Minor: 1, Moderate: 2, Severe: 3, Extreme: 4};
   const LABELS = {Minor: 'Geringe Warnung', Moderate: 'Mäßige Warnung', Severe: 'Schwere Warnung', Extreme: 'Extreme Warnung'};
   const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[char]));
-  const sources = hass => Object.values(hass?.states || {}).filter(state => state.entity_id.startsWith('binary_sensor.') && typeof state.attributes.region_code === 'string' && Array.isArray(state.attributes.warnings));
+  const isNinaSource = state => Boolean(state?.entity_id?.startsWith('binary_sensor.') && typeof state.attributes.region_code === 'string' && Array.isArray(state.attributes.warnings));
+  const sources = hass => Object.values(hass?.states || {}).filter(isNinaSource);
+  const sourceFor = (hass, entityId) => {
+    if (isNinaSource(hass?.states?.[entityId])) return entityId;
+    const device = hass?.entities?.[entityId]?.device_id;
+    if (!device) return null;
+    return sources(hass).find(state => hass.entities[state.entity_id]?.device_id === device)?.entity_id || null;
+  };
   const text = value => {
     const template = document.createElement('template');
     template.innerHTML = String(value || '').replace(/<br\s*\/?>|<\/p>/gi, ' ');
@@ -111,9 +118,22 @@
   }
   if (!customElements.get('dlrg-nina-card-editor')) customElements.define('dlrg-nina-card-editor', NinaEditor);
   window.customCards = window.customCards || [];
+  // HA retains a reference to this array. Remove only our retired card in place.
+  for (let index = window.customCards.length - 1; index >= 0; index--) {
+    if (window.customCards[index].type === 'dlrg-announcement-card') window.customCards.splice(index, 1);
+  }
   for (const [type, name, variant] of TYPES) {
     class VariantCard extends NinaCard {static variant = variant;}
     if (!customElements.get(type)) customElements.define(type, VariantCard);
-    if (!window.customCards.some(card => card.type === type)) window.customCards.push({type, name, description: 'Amtliche Warnungen für ein eingerichtetes NINA-Warngebiet.', preview: true});
+    const entry = {
+      type, name, description: 'Amtliche Warnungen für ein eingerichtetes NINA-Warngebiet.', preview: true,
+      documentationURL: 'https://github.com/JPprogramming05/DLRG-Duelmen-Integrationen#nina-ampelkarten',
+      getEntitySuggestion: (hass, entityId) => {
+        const entity = sourceFor(hass, entityId);
+        return entity ? {config: {type: 'custom:' + type, entity}} : null;
+      },
+    };
+    const existing = window.customCards.find(card => card.type === type);
+    if (existing) Object.assign(existing, entry); else window.customCards.push(entry);
   }
 })();

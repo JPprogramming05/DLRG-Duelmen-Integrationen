@@ -19,5 +19,5 @@
     "pynina>=1.0.4",
     "python-samsung-mdc==1.17.0"
   ],
-  "version": "0.2.3"
+  "version": "0.2.4"
 }

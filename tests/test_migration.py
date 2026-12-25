@@ -104,3 +104,23 @@ async def test_registry_collision_aborts_before_modifying_old_entities(hass):
     assert registry.async_get(old_entity.entity_id).platform == "samsungtv_mdc"
     assert registry.async_get(existing.entity_id).platform == DOMAIN
     assert hass.config_entries.async_get_entry(old.entry_id) is old
+
+
+async def test_late_legacy_component_loading_cannot_leave_its_card_registered(hass):
+    from homeassistant.const import EVENT_COMPONENT_LOADED
+
+    from custom_components.dlrg_duelmen.frontend import CARD_PATH
+
+    assert await async_setup_component(hass, DOMAIN, {})
+    resources = hass.data[LOVELACE_DATA].resources
+    old_url = "https://ha.example.test/local/dlrg-announcement-card.js?v=0.2.1"
+    await resources.async_create_item({"url": old_url, "res_type": "module"})
+    frontend.add_extra_js_url(hass, old_url)
+    keep = await resources.async_create_item({"url": "/local/my-card.js", "res_type": "module"})
+    hass.bus.async_fire(EVENT_COMPONENT_LOADED, {"component": "samsungtv_mdc"})
+    await hass.async_block_till_done()
+    items = resources.async_items()
+    assert all(item["url"] != old_url for item in items)
+    assert keep in items
+    assert any(item["url"].startswith(CARD_PATH) for item in items)
+    assert old_url not in hass.data[frontend.DATA_EXTRA_MODULE_URL].urls

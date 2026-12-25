@@ -6,7 +6,7 @@ Ich entwickle diese Integration für unsere Technik bei der DLRG Dülmen. Sie br
 
 **Hinweis:** Das ist ein Community-Projekt und keine offizielle Integration von Samsung, dem BBK oder Home Assistant. Die Nutzung erfolgt auf eigene Verantwortung. Die Ampel ist unsere vereinfachte Darstellung der Warnstufen, keine offizielle BBK-Anzeige. Bei einer Warnung gelten die Angaben und Handlungsempfehlungen der herausgebenden Stelle.
 
-Version **0.2.3** · Home Assistant **2026.11 oder neuer**
+Version **0.2.4** · Home Assistant **2026.11 oder neuer**
 
 ## Installation
 
@@ -36,7 +36,7 @@ Filter und Sortierung lassen sich über **Konfigurieren** ändern, der Ort über
 
 ### NINA-Ampelkarten
 
-Im Dashboard **Bearbeiten → Karte hinzufügen** öffnen und nach **NINA** suchen. Es gibt drei Varianten:
+Im Dashboard **Bearbeiten → Karte hinzufügen** öffnen und das NINA-Ortsgerät bzw. den Warnsensor auswählen. Unter den Community-Vorschlägen stehen die drei Ampeln. In der Auswahl nach Kartentyp sind sie ebenfalls über **NINA** auffindbar:
 
 | Karte | Aufbau |
 | --- | --- |
@@ -60,7 +60,7 @@ Maßgeblich ist die höchste Warnstufe aller Meldungen im **gewählten, gefilter
 Die Karten werden automatisch geladen. Falls die Kartenauswahl sie nach einem Neustart und Neuladen nicht anbietet, unter den Dashboard-Ressourcen dieses **JavaScript-Modul** ergänzen:
 
 ```text
-/dlrg_duelmen/nina/dlrg-nina-cards.js?v=0.2.3
+/dlrg_duelmen/nina/dlrg-nina-cards.js?v=0.2.4
 ```
 
 Für YAML-Dashboards ist beispielsweise diese Karte möglich:

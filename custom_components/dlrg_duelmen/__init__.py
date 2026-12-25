@@ -29,7 +29,11 @@ from .const import (
 )
 from .coordinator import SamsungMDCDataUpdateCoordinator, SamsungMDCDevice
 from .frontend import async_setup_frontend
-from .migration import async_cleanup_announcements, async_migrate_display
+from .migration import (
+    async_cleanup_announcements,
+    async_install_legacy_cleanup_listener,
+    async_migrate_display,
+)
 from .warnings import WarningCoordinator
 
 if TYPE_CHECKING:
@@ -74,6 +78,7 @@ def _entry_value(entry: ConfigEntry, key: str, default: Any) -> Any:
 async def async_setup(hass: HomeAssistant, _config: ConfigType) -> bool:
     """Set up the Samsung MDC integration."""
     _async_register_services(hass)
+    async_install_legacy_cleanup_listener(hass)
     await async_cleanup_announcements(hass)
     await async_setup_frontend(hass)
     return True

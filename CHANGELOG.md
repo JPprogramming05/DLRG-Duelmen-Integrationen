@@ -1,3 +1,11 @@
+# 0.2.4
+
+- NINA-Karten für den aktuellen geräte-/entitätsbasierten Karteneditor registriert. Die drei Varianten werden für den NINA-Warnsensor und zugehörige Sensoren desselben Geräts als Community-Vorschläge angeboten.
+- Alte Durchsagenkarte aus der browserseitigen Kartenauswahl entfernt. Die gemeinsam mit Home Assistant verwendete Kartenliste bleibt dabei erhalten.
+- Verbliebene Durchsagen-Ressourcen auch bei absoluten URLs und manuell kopierten Dateipfaden bereinigt. Andere Kartenressourcen und bereits platzierte Dashboard-Karten bleiben unverändert.
+- Nachträgliche Registrierung der alten Karte durch eine noch installierte Samsung-Integration wird beim Laden dieser Integration erneut bereinigt.
+- Zusätzliche Tests für den neuen Karteneditor, zugehörige Entitäten, alte Registrierungen und die Startreihenfolge. Der 120-Sekunden-Abruf und die drei Layouts bleiben erhalten.
+
 # 0.2.3
 
 - Drei NINA-Dashboard-Karten: waagerechte Ampel (Grün/Gelb/Rot), senkrechte Ampel (Rot/Gelb/Grün) und senkrechte Ampel mit Ort und Warnungsdetails rechts daneben.
