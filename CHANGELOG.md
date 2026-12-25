@@ -1,3 +1,15 @@
+# 0.2.2
+
+- Hauptintegration und Installationsordner auf `dlrg_duelmen` umgestellt. Samsung-Display-Steuerung bleibt enthalten.
+- Neue Funktion „Amtliche Warnungen (NINA)“ mit Ortssuche, Auswahl des zugehörigen Warnkreises, Mindestwarnstufe, CAP-Kategorien und Sortierung nach Warnstufe oder Aktualität.
+- Direkter Abruf der BBK-Warnungen und CAP-Details von `warnung.bund.de`, ohne API-Schlüssel, im Fünf-Minuten-Intervall. Ortszuordnung über das amtliche Verzeichnis mit pynina, wie in Home Assistants NINA-Anbindung.
+- Warnstatus, Anzahl, erste Überschrift, höchste Warnstufe und Aktualisieren-Schaltfläche als native Entitäten. Warntexte, Handlungsanweisungen und Verweise als Attribute.
+- Geräteauslöser für neue und geänderte Warnungen sowie „keine passende Warnung mehr“. Keine Wiederholung vorhandener Meldungen beim Start; Abfragefehler werden nicht als Entwarnung behandelt.
+- CAP-Test-/Übungsmeldungen und abgelaufene Meldungen ausgeschlossen; Aktualisierungen und Rücknahmen anhand ihrer Referenzen verarbeitet.
+- Durchsagen, Sprachausgabe, Gongs und Dashboard-Karte entfernt. Alte Durchsageneinträge und automatisch verwaltete Kartenressourcen werden beim ersten Einrichten der neuen Integration entfernt. Gespeicherte Profile bleiben als Sicherung erhalten.
+- Übernahmeassistent für bestehende Samsung-Display-Einträge mit Erhalt registrierter Entitäts- und Gerätekennungen. Aktionsnamen wechseln auf `dlrg_duelmen`; Umstiegshinweise im README beachten.
+- Neue Home-Assistant-Tests für Einrichtung, Ortswechsel, Filter, API-Fehler, Geräteauslöser und Registry-Migration. Voraussetzung: Home Assistant 2026.11 oder neuer.
+
 # 0.2.1
 
 - Dashboard-Karte zusätzlich als native Lovelace-Modulressource registriert. Vorhandene lokale Ressourcen werden auf die neue Version aktualisiert und doppelte Einträge dieser Karte bereinigt; fremde Ressourcen und YAML-Dateien bleiben erhalten.

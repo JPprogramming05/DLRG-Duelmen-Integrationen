@@ -11,12 +11,12 @@ from homeassistant.helpers.update_coordinator import UpdateFailed
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 from samsung_mdc.exceptions import MDCTimeoutError, MDCTLSAuthFailed, NAKError
 
-from custom_components.samsungtv_mdc.const import DOMAIN
-from custom_components.samsungtv_mdc.coordinator import (
+from custom_components.dlrg_duelmen.const import DOMAIN
+from custom_components.dlrg_duelmen.coordinator import (
     SamsungMDCDataUpdateCoordinator,
     SamsungMDCDevice,
 )
-from custom_components.samsungtv_mdc.diagnostics import async_get_config_entry_diagnostics
+from custom_components.dlrg_duelmen.diagnostics import async_get_config_entry_diagnostics
 
 BASE = {"host": "192.168.1.50", "display_id": 1, "port": 1515, "scan_interval": 30, "pin": "0123"}
 
@@ -49,7 +49,7 @@ def entry_for(hass):
 async def test_platforms_load_and_unload(hass):
     entry = entry_for(hass)
     device = fake_device()
-    with patch("custom_components.samsungtv_mdc.SamsungMDCDevice", return_value=device):
+    with patch("custom_components.dlrg_duelmen.SamsungMDCDevice", return_value=device):
         assert await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
         assert entry.state is ConfigEntryState.LOADED
@@ -77,7 +77,7 @@ async def test_platforms_load_and_unload(hass):
 async def test_disconnected_display_is_unavailable_and_recovers(hass):
     entry = entry_for(hass)
     device = fake_device()
-    with patch("custom_components.samsungtv_mdc.SamsungMDCDevice", return_value=device):
+    with patch("custom_components.dlrg_duelmen.SamsungMDCDevice", return_value=device):
         assert await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
         coordinator = entry.runtime_data.coordinator
@@ -102,7 +102,7 @@ async def test_setup_failure_closes_socket(hass):
     entry = entry_for(hass)
     device = fake_device()
     device.async_status.side_effect = MDCTimeoutError("offline")
-    with patch("custom_components.samsungtv_mdc.SamsungMDCDevice", return_value=device):
+    with patch("custom_components.dlrg_duelmen.SamsungMDCDevice", return_value=device):
         assert not await hass.config_entries.async_setup(entry.entry_id)
         assert entry.state is ConfigEntryState.SETUP_RETRY
         device.async_close.assert_awaited_once()
@@ -160,25 +160,3 @@ async def test_diagnostics_redact_pin_and_address(hass):
     result = await async_get_config_entry_diagnostics(hass, entry)
     assert result["data"]["pin"] == "**REDACTED**"
     assert result["data"]["host"] == "**REDACTED**"
-
-
-async def test_announcements_enable_without_a_display_or_mdc_connection(hass):
-    from homeassistant.data_entry_flow import FlowResultType
-
-    from custom_components.samsungtv_mdc.announcements import DATA_KEY
-
-    menu = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
-    assert menu["type"] == FlowResultType.MENU
-    assert menu["menu_options"] == {"display": "Samsung Flip", "announcements": "Announcements"}
-    with patch("custom_components.samsungtv_mdc.SamsungMDCDevice") as mdc:
-        result = await hass.config_entries.flow.async_configure(
-            menu["flow_id"], {"next_step_id": "announcements"}
-        )
-        await hass.async_block_till_done()
-        assert result["type"] == FlowResultType.CREATE_ENTRY
-        assert result["data"] == {"module": "announcements"}
-        assert hass.data[DATA_KEY].enabled
-        assert hass.services.has_service(DOMAIN, "announce")
-        mdc.assert_not_called()
-        assert await hass.config_entries.async_unload(result["result"].entry_id)
-        assert not hass.data[DATA_KEY].enabled

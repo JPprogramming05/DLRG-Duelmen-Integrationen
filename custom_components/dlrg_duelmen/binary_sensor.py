@@ -4,10 +4,11 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from homeassistant.components.binary_sensor import BinarySensorEntity
+from homeassistant.components.binary_sensor import BinarySensorDeviceClass, BinarySensorEntity
 
 from .const import PanelState
 from .entity import SamsungMDCEntity
+from .warning_entity import WarningEntity
 
 if TYPE_CHECKING:
     from homeassistant.core import HomeAssistant
@@ -23,6 +24,9 @@ async def async_setup_entry(
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Set up Samsung MDC binary sensors."""
+    if entry.data.get("module") == "nina":
+        async_add_entities([NinaWarningBinarySensor(entry.runtime_data)])
+        return
     coordinator = entry.runtime_data.coordinator
     async_add_entities([SamsungMDCPowerBinarySensor(coordinator, entry.runtime_data.device_id)])
 
@@ -44,3 +48,22 @@ class SamsungMDCPowerBinarySensor(SamsungMDCEntity, BinarySensorEntity):
             return False
         panel_state = self.coordinator.panel_state
         return panel_state in (PanelState.ON, PanelState.STARTING)
+
+
+class NinaWarningBinarySensor(WarningEntity, BinarySensorEntity):
+    _attr_device_class = BinarySensorDeviceClass.SAFETY
+
+    def __init__(self, coordinator):
+        super().__init__(coordinator, "warning")
+
+    @property
+    def is_on(self):
+        return bool(self.coordinator.data)
+
+    @property
+    def extra_state_attributes(self):
+        return {
+            "region_code": self.coordinator.settings["region_code"],
+            "location": self.coordinator.settings["location_name"],
+            "warnings": self.coordinator.data,
+        }

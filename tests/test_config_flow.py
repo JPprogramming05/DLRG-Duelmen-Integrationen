@@ -8,12 +8,12 @@ from homeassistant.data_entry_flow import FlowResultType
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 from samsung_mdc.exceptions import MDCResponseError, MDCTLSAuthFailed, MDCTLSRequired, NAKError
 
-from custom_components.samsungtv_mdc.config_flow import (
+from custom_components.dlrg_duelmen.config_flow import (
     InvalidPin,
     _current_entry_values,
     _normalized_pin,
 )
-from custom_components.samsungtv_mdc.const import DOMAIN
+from custom_components.dlrg_duelmen.const import DOMAIN
 
 BASE = {"host": "192.168.1.50", "display_id": 1, "port": 1515, "scan_interval": 30}
 
@@ -31,8 +31,8 @@ def test_interval_in_seconds():
 
 async def test_user_flow(hass):
     with (
-        patch("custom_components.samsungtv_mdc.config_flow.SamsungMDCDevice") as cls,
-        patch("custom_components.samsungtv_mdc.async_setup_entry", return_value=True),
+        patch("custom_components.dlrg_duelmen.config_flow.SamsungMDCDevice") as cls,
+        patch("custom_components.dlrg_duelmen.async_setup_entry", return_value=True),
     ):
         cls.return_value.async_status = AsyncMock(return_value=(1, 20, 0, 33))
         cls.return_value.async_close = AsyncMock()
@@ -51,37 +51,6 @@ async def test_user_flow(hass):
         cls.return_value.async_close.assert_awaited_once()
 
 
-@pytest.mark.parametrize(("language", "label"), [("de", "Durchsagen"), ("en", "Announcements")])
-async def test_module_menu_has_explicit_labels_and_real_loaded_translations(hass, language, label):
-    from homeassistant.helpers.translation import async_get_translations
-
-    hass.config.language = language
-    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
-    assert result["type"] == FlowResultType.MENU
-    assert result["step_id"] == "module"
-    assert result["menu_options"] == {"display": "Samsung Flip", "announcements": label}
-    translations = await async_get_translations(hass, language, "config", {DOMAIN})
-    prefix = f"component.{DOMAIN}.config.step."
-    assert translations[prefix + "module.title"] == "DLRG Dülmen Integration"
-    assert translations[prefix + "module.description"]
-    for step in result["menu_options"]:
-        assert translations[prefix + "module.menu_options." + step]
-        assert translations[prefix + step + ".title"]
-
-
-async def test_announcements_module_cannot_be_added_twice(hass):
-    entry = MockConfigEntry(
-        domain=DOMAIN, data={"module": "announcements"}, unique_id="dlrg-announcements"
-    )
-    entry.add_to_hass(hass)
-    menu = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
-    result = await hass.config_entries.flow.async_configure(
-        menu["flow_id"], {"next_step_id": "announcements"}
-    )
-    assert result["type"] == FlowResultType.ABORT
-    assert result["reason"] == "already_configured"
-
-
 @pytest.mark.parametrize(
     ("error", "message"),
     [
@@ -93,7 +62,7 @@ async def test_announcements_module_cannot_be_added_twice(hass):
     ],
 )
 async def test_connection_errors(hass, error, message):
-    with patch("custom_components.samsungtv_mdc.config_flow.SamsungMDCDevice") as cls:
+    with patch("custom_components.dlrg_duelmen.config_flow.SamsungMDCDevice") as cls:
         cls.return_value.async_status = AsyncMock(side_effect=error)
         cls.return_value.async_close = AsyncMock()
         result = await hass.config_entries.flow.async_init(
@@ -106,7 +75,7 @@ async def test_connection_errors(hass, error, message):
 async def test_duplicate_without_network(hass):
     entry = MockConfigEntry(domain=DOMAIN, data=BASE, unique_id="192.168.1.50-1")
     entry.add_to_hass(hass)
-    with patch("custom_components.samsungtv_mdc.config_flow._try_connect") as connect:
+    with patch("custom_components.dlrg_duelmen.config_flow._try_connect") as connect:
         result = await hass.config_entries.flow.async_init(
             DOMAIN, context={"source": "user"}, data=BASE
         )
@@ -120,7 +89,7 @@ async def test_reconfigure_same_display_preserves_pin(hass):
     entry.add_to_hass(hass)
     with (
         patch(
-            "custom_components.samsungtv_mdc.config_flow._try_connect",
+            "custom_components.dlrg_duelmen.config_flow._try_connect",
             new=AsyncMock(return_value="Flip"),
         ),
         patch(
@@ -142,7 +111,7 @@ async def test_reconfigure_same_display_preserves_pin(hass):
 async def test_options_offline(hass):
     entry = MockConfigEntry(domain=DOMAIN, data=BASE)
     entry.add_to_hass(hass)
-    with patch("custom_components.samsungtv_mdc.config_flow._try_connect") as connect:
+    with patch("custom_components.dlrg_duelmen.config_flow._try_connect") as connect:
         result = await hass.config_entries.options.async_init(entry.entry_id)
         result = await hass.config_entries.options.async_configure(
             result["flow_id"], {"scan_interval": 60}
@@ -160,7 +129,7 @@ async def test_reconfigure_duplicate_is_rejected(hass):
     first.add_to_hass(hass)
     second.add_to_hass(hass)
     with patch(
-        "custom_components.samsungtv_mdc.config_flow._try_connect",
+        "custom_components.dlrg_duelmen.config_flow._try_connect",
         new=AsyncMock(return_value="Flip"),
     ):
         result = await hass.config_entries.flow.async_init(
@@ -176,7 +145,7 @@ async def test_reauth_pin_can_be_replaced(hass):
     entry.add_to_hass(hass)
     with (
         patch(
-            "custom_components.samsungtv_mdc.config_flow._try_connect",
+            "custom_components.dlrg_duelmen.config_flow._try_connect",
             new=AsyncMock(return_value="Flip"),
         ),
         patch("homeassistant.config_entries.ConfigEntries.async_reload", return_value=True),
@@ -198,7 +167,7 @@ async def test_reconfigure_can_disable_tls(hass):
     entry.add_to_hass(hass)
     with (
         patch(
-            "custom_components.samsungtv_mdc.config_flow._try_connect",
+            "custom_components.dlrg_duelmen.config_flow._try_connect",
             new=AsyncMock(return_value="Flip"),
         ),
         patch("homeassistant.config_entries.ConfigEntries.async_reload", return_value=True),
@@ -239,10 +208,10 @@ async def test_display_id_is_a_required_number_box(hass):
 async def test_display_id_limits_are_accepted_and_stored_as_integers(hass, display_id):
     with (
         patch(
-            "custom_components.samsungtv_mdc.config_flow._try_connect",
+            "custom_components.dlrg_duelmen.config_flow._try_connect",
             new=AsyncMock(return_value="Flip"),
         ),
-        patch("custom_components.samsungtv_mdc.async_setup_entry", return_value=True),
+        patch("custom_components.dlrg_duelmen.async_setup_entry", return_value=True),
     ):
         result = await hass.config_entries.flow.async_init(
             DOMAIN, context={"source": "user"}, data={**BASE, "display_id": float(display_id)}
@@ -254,7 +223,7 @@ async def test_display_id_limits_are_accepted_and_stored_as_integers(hass, displ
 
 
 async def test_fractional_display_id_is_rejected_without_connecting(hass):
-    with patch("custom_components.samsungtv_mdc.config_flow._try_connect") as connect:
+    with patch("custom_components.dlrg_duelmen.config_flow._try_connect") as connect:
         result = await hass.config_entries.flow.async_init(
             DOMAIN, context={"source": "user"}, data={**BASE, "display_id": 1.5}
         )
@@ -263,7 +232,7 @@ async def test_fractional_display_id_is_rejected_without_connecting(hass):
 
 
 def test_reconfigure_keeps_zero_display_id_in_number_box():
-    from custom_components.samsungtv_mdc.config_flow import _options_schema
+    from custom_components.dlrg_duelmen.config_flow import _options_schema
 
     schema = _options_schema({**BASE, "display_id": 0})
     field = next(key for key in schema.schema if key.schema == "display_id")

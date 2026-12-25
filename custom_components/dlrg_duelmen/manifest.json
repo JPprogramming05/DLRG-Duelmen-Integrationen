@@ -1,25 +1,22 @@
 {
-  "domain": "samsungtv_mdc",
+  "domain": "dlrg_duelmen",
   "name": "DLRG Dülmen Integration",
   "codeowners": [
     "@JPprogramming05"
   ],
   "config_flow": true,
   "dependencies": [
-    "ffmpeg",
+    "device_automation",
     "frontend",
-    "http",
-    "lovelace",
-    "media_player",
-    "tts",
-    "websocket_api"
+    "lovelace"
   ],
   "documentation": "https://github.com/JPprogramming05/DLRG-Duelmen-Integrationen",
-  "integration_type": "device",
-  "iot_class": "local_polling",
+  "integration_type": "hub",
+  "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/JPprogramming05/DLRG-Duelmen-Integrationen/issues",
   "requirements": [
+    "pynina==1.0.4",
     "python-samsung-mdc==1.17.0"
   ],
-  "version": "0.2.1"
+  "version": "0.2.2"
 }

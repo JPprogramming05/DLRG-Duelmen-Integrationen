@@ -8,6 +8,8 @@ from homeassistant.components.sensor import SensorDeviceClass, SensorEntity
 
 from .const import PanelState
 from .entity import SamsungMDCEntity
+from .warning_entity import WarningEntity
+from .warnings import SEVERITIES
 
 if TYPE_CHECKING:
     from homeassistant.core import HomeAssistant
@@ -23,6 +25,14 @@ async def async_setup_entry(
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Set up Samsung MDC text entities."""
+    if entry.data.get("module") == "nina":
+        async_add_entities(
+            [
+                NinaWarningSensor(entry.runtime_data, key)
+                for key in ("warning_count", "warning_headline", "warning_severity")
+            ]
+        )
+        return
     coordinator = entry.runtime_data.coordinator
     device_id = entry.runtime_data.device_id
     async_add_entities(
@@ -53,3 +63,25 @@ class SamsungMDCPanelStateSensor(SamsungMDCEntity, SensorEntity):
     def native_value(self) -> str:
         """Return the panel state."""
         return self.coordinator.panel_state.value
+
+
+class NinaWarningSensor(WarningEntity, SensorEntity):
+    def __init__(self, coordinator, key):
+        super().__init__(coordinator, key)
+        self.key = key
+        if key == "warning_severity":
+            self._attr_device_class = SensorDeviceClass.ENUM
+            self._attr_options = ["none", *SEVERITIES]
+
+    @property
+    def native_value(self):
+        warnings = self.coordinator.data or []
+        if self.key == "warning_count":
+            return len(warnings)
+        if self.key == "warning_headline":
+            return warnings[0]["headline"][:255] if warnings else None
+        return (
+            max(warnings, key=lambda item: SEVERITIES[item["severity"]])["severity"]
+            if warnings
+            else "none"
+        )

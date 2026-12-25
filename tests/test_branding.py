@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).parents[1]
-INTEGRATION = ROOT / "custom_components" / "samsungtv_mdc"
+INTEGRATION = ROOT / "custom_components" / "dlrg_duelmen"
 BRAND = INTEGRATION / "brand"
 
 
@@ -35,7 +35,7 @@ def test_repository_name_and_device_integration_name_are_distinct():
     assert re.fullmatch(r"\d+\.\d+\.\d+", manifest["version"])
     assert (ROOT / "CHANGELOG.md").read_text().startswith(f"# {manifest['version']}\n")
     assert f"## Version {manifest['version']}" in (ROOT / "README.md").read_text()
-    assert manifest["domain"] == "samsungtv_mdc"
+    assert manifest["domain"] == "dlrg_duelmen"
     for lang in ("en", "de"):
         data = json.loads((INTEGRATION / "translations" / f"{lang}.json").read_text())
         assert data["title"] == "DLRG Dülmen Integration"
@@ -58,8 +58,6 @@ def test_original_flip_artwork_is_preserved(name, original_sha):
 
 def test_readme_uses_the_scaled_dlrg_banner():
     readme = (ROOT / "README.md").read_text()
-    assert (
-        'src="custom_components/samsungtv_mdc/assets/dlrg-duelmen-logo.png" width="600"' in readme
-    )
+    assert 'src="custom_components/dlrg_duelmen/assets/dlrg-duelmen-logo.png" width="600"' in readme
     data = (INTEGRATION / "assets" / "dlrg-duelmen-logo.png").read_bytes()
     assert struct.unpack(">II", data[16:24]) == (600, 67)

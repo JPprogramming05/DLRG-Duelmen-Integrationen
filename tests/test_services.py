@@ -11,8 +11,8 @@ from homeassistant.config_entries import ConfigEntryState
 from homeassistant.exceptions import ServiceValidationError
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.samsungtv_mdc import SamsungTVMDCData, async_setup
-from custom_components.samsungtv_mdc.const import (
+from custom_components.dlrg_duelmen import SamsungTVMDCData, async_setup
+from custom_components.dlrg_duelmen.const import (
     CONF_DISPLAY_ID,
     CONF_PIN,
     CONF_PORT,
@@ -26,8 +26,8 @@ if TYPE_CHECKING:
 
 
 @pytest.fixture(autouse=True)
-def separate_announcement_setup(monkeypatch):
-    monkeypatch.setattr("custom_components.samsungtv_mdc.async_setup_announcements", AsyncMock())
+def separate_migration_setup(monkeypatch):
+    monkeypatch.setattr("custom_components.dlrg_duelmen.async_cleanup_announcements", AsyncMock())
 
 
 class _StubCoordinator:

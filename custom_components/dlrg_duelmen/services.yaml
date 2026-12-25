@@ -1,13 +1,13 @@
 set_ticker:
   target:
     entity:
-      integration: samsungtv_mdc
+      integration: dlrg_duelmen
   fields:
     device_id:
       required: false
       selector:
         device:
-          integration: samsungtv_mdc
+          integration: dlrg_duelmen
     config_entry_id:
       required: false
       selector:
@@ -116,20 +116,3 @@ set_ticker:
       required: false
       selector:
         text:
-
-announce:
-  fields:
-    profile_id:
-      required: true
-      selector:
-        text:
-    message:
-      required: false
-      selector:
-        text:
-          multiline: true
-    use_groupalarm:
-      required: false
-      default: false
-      selector:
-        boolean:

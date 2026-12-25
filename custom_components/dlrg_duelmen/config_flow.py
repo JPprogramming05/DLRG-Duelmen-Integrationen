@@ -2,18 +2,22 @@
 
 from __future__ import annotations
 
+import asyncio
 import logging
+import re
 from datetime import timedelta
 from ipaddress import ip_address
 from typing import Any
 
 import voluptuous as vol
+from aiohttp import ClientError
 from homeassistant.config_entries import ConfigEntry, ConfigFlow, ConfigFlowResult, OptionsFlow
 from homeassistant.const import CONF_HOST
 from homeassistant.core import callback
 from homeassistant.data_entry_flow import AbortFlow
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import selector
+from pynina import ApiError
 from samsung_mdc.exceptions import MDCError, MDCTLSAuthFailed, MDCTLSRequired, NAKError
 
 from .const import (
@@ -29,6 +33,8 @@ from .const import (
     MIN_SCAN_INTERVAL,
 )
 from .coordinator import SamsungMDCDevice
+from .migration import LEGACY_DOMAIN
+from .warnings import CATEGORIES, SEVERITIES, BBKClient, async_search_regions
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -172,7 +178,7 @@ class SamsungFlipConfigFlow(ConfigFlow, domain=DOMAIN):
         for entry in self._async_current_entries(include_ignore=False):
             if entry.entry_id == self.context.get("entry_id"):
                 continue
-            if entry.data.get("module") == "announcements":
+            if entry.data.get("module") == "nina":
                 continue
             current = _current_entry_values(entry)
             if all(
@@ -189,19 +195,134 @@ class SamsungFlipConfigFlow(ConfigFlow, domain=DOMAIN):
     async def async_step_module(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Choose a function independently of display setup translations."""
         # Explicit labels remain visible even if the client has stale translations.
-        announcements = "Durchsagen" if self.hass.config.language == "de" else "Announcements"
-        return self.async_show_menu(
-            step_id="module",
-            menu_options={"display": "Samsung Flip", "announcements": announcements},
+        german = self.hass.config.language == "de"
+        menu = {
+            "nina": "Amtliche Warnungen (NINA)" if german else "Official warnings (NINA)",
+            "display": "Samsung Flip",
+        }
+        if any(
+            entry.data.get("module") != "announcements"
+            for entry in self.hass.config_entries.async_entries(LEGACY_DOMAIN)
+        ):
+            menu["legacy_display"] = (
+                "Bestehendes Display übernehmen" if german else "Import existing display"
+            )
+        return self.async_show_menu(step_id="module", menu_options=menu)
+
+    async def async_step_nina(self, user_input=None):
+        errors = {}
+        if user_input is not None:
+            query = str(user_input.get("search", "")).strip()
+            if len(query) < 2:
+                errors["search"] = "search_too_short"
+            else:
+                try:
+                    self._region_matches = await async_search_regions(self.hass, query)
+                except (ApiError, ClientError, TimeoutError, ValueError, KeyError):
+                    errors["base"] = "region_lookup_failed"
+                else:
+                    if not self._region_matches:
+                        errors["search"] = "no_location"
+                    elif len(self._region_matches) > 50:
+                        errors["search"] = "refine_search"
+                    else:
+                        return await self.async_step_nina_settings()
+        return self.async_show_form(
+            step_id="nina", data_schema=vol.Schema({vol.Required("search"): str}), errors=errors
         )
 
-    async def async_step_announcements(
-        self, user_input: dict[str, Any] | None = None
-    ) -> ConfigFlowResult:
-        await self.async_set_unique_id("dlrg-announcements")
-        self._abort_if_unique_id_configured()
-        # Selecting the module is enough; profiles are configured on the card.
-        return self.async_create_entry(title="DLRG Durchsagen", data={"module": "announcements"})
+    async def async_step_nina_settings(self, user_input=None):
+        errors = {}
+        matches = getattr(self, "_region_matches", {})
+        if not matches:
+            return await self.async_step_nina()
+        previous = getattr(self, "_warning_entry", None)
+        defaults = {**previous.data, **previous.options} if previous else {}
+        if user_input is not None:
+            try:
+                settings = warning_options_schema(defaults)(dict(user_input.get("settings", {})))
+                location = user_input["location_name"]
+                code = matches[location]
+                if re.fullmatch(r"[0-9]{12}", code) is None:
+                    raise ValueError("Invalid regional code")
+                unique_id = f"nina_{code}"
+                await self.async_set_unique_id(unique_id)
+                for existing in self._async_current_entries(include_ignore=False):
+                    if existing.unique_id == unique_id and (
+                        previous is None or existing.entry_id != previous.entry_id
+                    ):
+                        raise AbortFlow("already_configured")
+                data = {
+                    "module": "nina",
+                    "location_name": location,
+                    "region_code": code,
+                    **settings,
+                }
+                async with asyncio.timeout(60):
+                    await BBKClient(self.hass, code).async_fetch()
+                if previous is not None:
+                    return self.async_update_reload_and_abort(
+                        previous,
+                        data=data,
+                        options={},
+                        unique_id=unique_id,
+                        title=f"NINA {location}",
+                    )
+                return self.async_create_entry(title=f"NINA {location}", data=data)
+            except AbortFlow:
+                raise
+            except (ClientError, TimeoutError):
+                errors["base"] = "warning_fetch_failed"
+            except (KeyError, ValueError, TypeError, vol.Invalid):
+                errors["base"] = "invalid_warning_settings"
+        from homeassistant.data_entry_flow import section
+
+        schema = vol.Schema(
+            {
+                vol.Required("location_name"): selector.SelectSelector(
+                    selector.SelectSelectorConfig(
+                        options=list(matches), mode=selector.SelectSelectorMode.DROPDOWN
+                    )
+                ),
+                vol.Required("settings"): section(warning_options_schema(defaults)),
+            }
+        )
+        return self.async_show_form(step_id="nina_settings", data_schema=schema, errors=errors)
+
+    async def async_step_legacy_display(self, user_input=None):
+        entries = {
+            item.entry_id: item
+            for item in self.hass.config_entries.async_entries(LEGACY_DOMAIN)
+            if item.data.get("module") != "announcements"
+        }
+        if not entries:
+            return self.async_abort(reason="no_legacy_displays")
+        if user_input is not None and user_input.get("legacy_entry_id") in entries:
+            old = entries[user_input["legacy_entry_id"]]
+            current = _current_entry_values(old)
+            await self.async_set_unique_id(old.unique_id or _identity(current))
+            self._abort_if_unique_id_configured()
+            self._abort_duplicate(current)
+            return self.async_create_entry(
+                title=old.title,
+                data={**old.data, "legacy_entry_id": old.entry_id},
+                options=dict(old.options),
+            )
+        return self.async_show_form(
+            step_id="legacy_display",
+            data_schema=vol.Schema(
+                {
+                    vol.Required("legacy_entry_id"): selector.SelectSelector(
+                        selector.SelectSelectorConfig(
+                            options=[
+                                {"value": key, "label": value.title}
+                                for key, value in entries.items()
+                            ]
+                        )
+                    )
+                }
+            ),
+        )
 
     async def async_step_display(
         self, user_input: dict[str, Any] | None = None
@@ -232,6 +353,10 @@ class SamsungFlipConfigFlow(ConfigFlow, domain=DOMAIN):
     async def async_step_reconfigure(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
+        entry = self.hass.config_entries.async_get_entry(self.context.get("entry_id", ""))
+        if entry and entry.data.get("module") == "nina":
+            self._warning_entry = entry
+            return await self.async_step_nina(user_input)
         return await self._async_edit(user_input, "reconfigure")
 
     async def async_step_reauth(self, entry_data: dict[str, Any]) -> ConfigFlowResult:
@@ -248,8 +373,7 @@ class SamsungFlipConfigFlow(ConfigFlow, domain=DOMAIN):
         entry = self.hass.config_entries.async_get_entry(self.context.get("entry_id", ""))
         if entry is None:
             return self.async_abort(reason="unknown_entry")
-        if entry.data.get("module") == "announcements":
-            return self.async_abort(reason="configure_on_card")
+
         current = _current_entry_values(entry)
         errors = {}
         if user_input is not None:
@@ -288,6 +412,8 @@ class SamsungFlipConfigFlow(ConfigFlow, domain=DOMAIN):
     @staticmethod
     @callback
     def async_get_options_flow(config_entry: ConfigEntry) -> OptionsFlow:
+        if config_entry.data.get("module") == "nina":
+            return NinaOptionsFlow()
         return SamsungFlipOptionsFlow(config_entry)
 
 
@@ -298,8 +424,6 @@ class SamsungFlipOptionsFlow(OptionsFlow):
         self._entry = entry
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        if self._entry.data.get("module") == "announcements":
-            return self.async_abort(reason="configure_on_card")
         if user_input is not None:
             options = dict(self._entry.options)
             options[CONF_SCAN_INTERVAL] = user_input[CONF_SCAN_INTERVAL]
@@ -339,3 +463,58 @@ class UnsupportedDevice(HomeAssistantError):
 
 class InvalidDisplayID(HomeAssistantError):
     """The MDC display ID must be a whole number in the individual device range."""
+
+
+def warning_options_schema(defaults=None):
+    defaults = defaults or {}
+    return vol.Schema(
+        {
+            vol.Required(
+                "minimum_severity", default=defaults.get("minimum_severity", "Unknown")
+            ): selector.SelectSelector(
+                selector.SelectSelectorConfig(
+                    options=list(SEVERITIES),
+                    translation_key="severity",
+                    mode=selector.SelectSelectorMode.DROPDOWN,
+                )
+            ),
+            vol.Required(
+                "sort_order", default=defaults.get("sort_order", "severity")
+            ): selector.SelectSelector(
+                selector.SelectSelectorConfig(
+                    options=["severity", "newest"],
+                    translation_key="sort_order",
+                    mode=selector.SelectSelectorMode.DROPDOWN,
+                )
+            ),
+            vol.Optional(
+                "categories", default=defaults.get("categories", [])
+            ): selector.SelectSelector(
+                selector.SelectSelectorConfig(
+                    options=list(CATEGORIES),
+                    multiple=True,
+                    translation_key="category",
+                    mode=selector.SelectSelectorMode.DROPDOWN,
+                )
+            ),
+        }
+    )
+
+
+class NinaOptionsFlow(OptionsFlow):
+    async def async_step_init(self, user_input=None):
+        errors = {}
+        if user_input is not None:
+            try:
+                data = warning_options_schema()(user_input)
+            except vol.Invalid:
+                errors["base"] = "invalid_warning_settings"
+            else:
+                return self.async_create_entry(title="", data=data)
+        return self.async_show_form(
+            step_id="init",
+            data_schema=warning_options_schema(
+                {**self.config_entry.data, **self.config_entry.options}
+            ),
+            errors=errors,
+        )

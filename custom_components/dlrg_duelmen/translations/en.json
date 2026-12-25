@@ -2,11 +2,11 @@
   "title": "DLRG Dülmen Integration",
   "config": {
     "abort": {
-      "already_configured": "This display or the announcements module is already configured.",
+      "already_configured": "This device or warning region is already configured.",
       "reconfigure_successful": "Connection settings updated.",
       "reauth_successful": "Authentication updated.",
       "unknown_entry": "Config entry not found.",
-      "configure_on_card": "Configure announcements using the settings dialog on the dashboard card."
+      "no_legacy_displays": "No legacy displays found."
     },
     "error": {
       "cannot_connect": "No valid MDC connection. Switch on the display and enable MDC over TCP. Check the IP address, TCP port, MDC ID and network access.",
@@ -16,7 +16,13 @@
       "unsupported_device": "The display rejected both MDC status and power queries. Check its MDC ID and whether this model supports MDC.",
       "invalid_settings": "Check the numeric connection settings.",
       "unknown": "An unexpected error occurred. Check the Home Assistant log.",
-      "invalid_display_id": "Enter a whole number from 0 to 254."
+      "invalid_display_id": "Enter a whole number from 0 to 254.",
+      "search_too_short": "Enter at least two characters.",
+      "no_location": "No location found. Try another query.",
+      "refine_search": "Too many matches. Refine the town name.",
+      "region_lookup_failed": "The official location directory is unavailable. Try again.",
+      "warning_fetch_failed": "Warnings could not be fetched. Try again later.",
+      "invalid_warning_settings": "Check location and filters. Invalid warning data was rejected."
     },
     "step": {
       "reconfigure": {
@@ -73,34 +79,72 @@
           "scan_interval": "Seconds between status updates (15–900)."
         }
       },
-      "announcements": {
-        "title": "Enable announcements",
-        "description": "The DLRG announcement dashboard card is loaded automatically. Configure profiles with the card settings dialog. No sidebar panel is added."
-      },
       "module": {
         "title": "DLRG Dülmen Integration",
         "menu_options": {
+          "nina": "Official warnings (NINA)",
           "display": "Samsung Flip",
-          "announcements": "Announcements"
+          "legacy_display": "Import existing display"
         },
-        "description": "Choose a function. Announcement profiles are configured on the dashboard card."
+        "description": "Choose a function."
+      },
+      "nina": {
+        "title": "Amtliche Warnungen (NINA)",
+        "description": "Search for a town, e.g. Dülmen. Warnings come from warnung.bund.de. No API key is needed. The dashboard covers the county of the selected town.",
+        "data": {
+          "search": "Search location"
+        }
+      },
+      "nina_settings": {
+        "title": "Configure warnings",
+        "description": "Warnings cover the county. Updates every five minutes. Use Configure to change filters and Reconfigure to change location.",
+        "data": {
+          "location_name": "Town / county"
+        },
+        "sections": {
+          "settings": {
+            "name": "Warning filters and sorting",
+            "data": {
+              "minimum_severity": "Minimum severity",
+              "sort_order": "Sort order",
+              "categories": "Warning categories"
+            },
+            "data_description": {
+              "minimum_severity": "All severities is the default.",
+              "categories": "Leave empty to include all categories. Filters can hide warnings."
+            }
+          }
+        }
+      },
+      "legacy_display": {
+        "title": "Import Samsung display",
+        "description": "Imports connection settings and preserves registered entity and device IDs. The display may be offline. Create a Home Assistant backup first.",
+        "data": {
+          "legacy_entry_id": "Existing display"
+        }
       }
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "Update interval",
+        "title": "Settings",
         "data": {
-          "scan_interval": "Update interval (seconds)"
+          "scan_interval": "Update interval (seconds)",
+          "minimum_severity": "Minimum severity",
+          "sort_order": "Sort order",
+          "categories": "Warning categories"
         },
         "data_description": {
-          "scan_interval": "Seconds between status updates (15–900)."
+          "scan_interval": "Seconds between status updates (15–900).",
+          "minimum_severity": "All severities is the default.",
+          "categories": "Leave empty to include all categories. Filters can hide warnings."
         }
       }
     },
-    "abort": {
-      "configure_on_card": "Configure announcements using the settings dialog on the dashboard card."
+    "abort": {},
+    "error": {
+      "invalid_warning_settings": "Check location and filters. Invalid warning data was rejected."
     }
   },
   "entity": {
@@ -112,16 +156,39 @@
           "starting": "Starting",
           "on": "On"
         }
+      },
+      "warning_count": {
+        "name": "Warning count"
+      },
+      "warning_headline": {
+        "name": "First warning"
+      },
+      "warning_severity": {
+        "name": "Highest severity",
+        "state": {
+          "none": "No warning",
+          "Unknown": "Unknown",
+          "Minor": "Minor",
+          "Moderate": "Moderate",
+          "Severe": "Severe",
+          "Extreme": "Extreme"
+        }
       }
     },
     "binary_sensor": {
       "power": {
         "name": "Display power"
+      },
+      "warning": {
+        "name": "Official warning"
       }
     },
     "button": {
       "refresh": {
         "name": "Refresh status"
+      },
+      "warning_refresh": {
+        "name": "Refresh warnings"
       }
     },
     "media_player": {
@@ -213,24 +280,46 @@
         }
       },
       "name": "Set ticker"
-    },
-    "announce": {
-      "name": "Play announcement",
-      "description": "Queue an announcement using a saved profile.",
-      "fields": {
-        "profile_id": {
-          "name": "Profile ID",
-          "description": "Saved profile ID, shown in the card settings dialog."
-        },
-        "message": {
-          "name": "Message",
-          "description": "Optional message overriding the profile text."
-        },
-        "use_groupalarm": {
-          "name": "Use GroupAlarm placeholders",
-          "description": "Render placeholders from the configured source entity."
-        }
+    }
+  },
+  "selector": {
+    "severity": {
+      "options": {
+        "Unknown": "All severities",
+        "Minor": "Minor or higher",
+        "Moderate": "Moderate or higher",
+        "Severe": "Severe or higher",
+        "Extreme": "Extreme only"
       }
+    },
+    "sort_order": {
+      "options": {
+        "severity": "Severity first",
+        "newest": "Newest first"
+      }
+    },
+    "category": {
+      "options": {
+        "Geo": "Geophysical",
+        "Met": "Weather",
+        "Safety": "General safety",
+        "Security": "Security",
+        "Rescue": "Rescue",
+        "Fire": "Fire",
+        "Health": "Health",
+        "Env": "Environment",
+        "Transport": "Transport",
+        "Infra": "Infrastructure",
+        "CBRNE": "CBRNE",
+        "Other": "Other"
+      }
+    }
+  },
+  "device_automation": {
+    "trigger_type": {
+      "new_warning": "New official warning",
+      "warning_updated": "Official warning updated",
+      "warnings_cleared": "No matching warning remains"
     }
   }
 }

@@ -16,21 +16,7 @@ jobs:
       - run: uv pip install --system --override tests/constraints.txt -r requirements_test.txt
       - run: ruff check .
       - run: ruff format --check .
-      - name: Install audio conversion tool
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y ffmpeg
       - run: pytest -q
-  frontend-tests:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-          cache: npm
-      - run: npm ci --ignore-scripts --no-audit --no-fund
-      - run: npm test
   hassfest:
     runs-on: ubuntu-latest
     steps:
@@ -38,7 +24,7 @@ jobs:
       - uses: home-assistant/actions/hassfest@master
   release:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [tests, frontend-tests, hassfest]
+    needs: [tests, hassfest]
     permissions:
       contents: write
     runs-on: ubuntu-latest
@@ -49,7 +35,7 @@ jobs:
         with:
           script: |
             const fs = require('node:fs');
-            const manifest = JSON.parse(fs.readFileSync('custom_components/samsungtv_mdc/manifest.json', 'utf8'));
+            const manifest = JSON.parse(fs.readFileSync('custom_components/dlrg_duelmen/manifest.json', 'utf8'));
             const version = manifest.version;
             if (!/^\d+\.\d+\.\d+$/.test(version)) {
               throw new Error('A stable semantic version is required for releases');

@@ -2,11 +2,11 @@
   "title": "DLRG Dülmen Integration",
   "config": {
     "abort": {
-      "already_configured": "Dieses Display oder die Durchsagenfunktion ist bereits eingerichtet.",
+      "already_configured": "Dieses Gerät oder dieses Warngebiet ist bereits eingerichtet.",
       "reconfigure_successful": "Die Verbindung wurde aktualisiert.",
       "reauth_successful": "Die Anmeldung wurde aktualisiert.",
       "unknown_entry": "Der Konfigurationseintrag wurde nicht gefunden.",
-      "configure_on_card": "Durchsagen bitte über „Einrichten“ auf der Dashboard-Karte konfigurieren."
+      "no_legacy_displays": "Keine alten Displays vorhanden."
     },
     "error": {
       "cannot_connect": "Keine gültige MDC-Verbindung. Display einschalten und MDC über TCP aktivieren. IP-Adresse, TCP-Port, MDC-ID und Netzwerkzugriff prüfen.",
@@ -16,7 +16,13 @@
       "unsupported_device": "Das Display hat MDC-Status- und Ein/Aus-Abfrage abgelehnt. MDC-ID und MDC-Unterstützung des Modells prüfen.",
       "invalid_settings": "Die numerischen Verbindungseinstellungen prüfen.",
       "unknown": "Unerwarteter Fehler. Details stehen im Home-Assistant-Protokoll.",
-      "invalid_display_id": "Eine ganze Zahl zwischen 0 und 254 eingeben."
+      "invalid_display_id": "Eine ganze Zahl zwischen 0 und 254 eingeben.",
+      "search_too_short": "Mindestens zwei Zeichen eingeben.",
+      "no_location": "Kein Ort gefunden. Anderen Suchbegriff verwenden.",
+      "refine_search": "Zu viele Treffer. Den Ortsnamen genauer eingeben.",
+      "region_lookup_failed": "Das amtliche Ortsverzeichnis ist gerade nicht erreichbar. Erneut versuchen.",
+      "warning_fetch_failed": "Warnungen konnten nicht abgerufen werden. Später erneut versuchen.",
+      "invalid_warning_settings": "Ort und Filter prüfen. Ungültige oder unvollständige Warnungsdaten wurden zurückgewiesen."
     },
     "step": {
       "reconfigure": {
@@ -73,34 +79,72 @@
           "scan_interval": "Sekunden zwischen Statusabfragen (15–900)."
         }
       },
-      "announcements": {
-        "title": "Durchsagen aktivieren",
-        "description": "Die Dashboard-Karte „DLRG Durchsagen“ wird automatisch geladen. Profile werden anschließend über „Einrichten“ auf der Karte konfiguriert. Es wird kein Seitenleisten-Tab angelegt."
-      },
       "module": {
         "title": "DLRG Dülmen Integration",
         "menu_options": {
+          "nina": "Amtliche Warnungen (NINA)",
           "display": "Samsung Flip",
-          "announcements": "Durchsagen"
+          "legacy_display": "Bestehendes Display übernehmen"
         },
-        "description": "Wähle die Funktion aus. Durchsagen werden anschließend über die Dashboard-Karte eingerichtet."
+        "description": "Wähle die gewünschte Funktion aus."
+      },
+      "nina": {
+        "title": "Amtliche Warnungen (NINA)",
+        "description": "Ort suchen, zum Beispiel Dülmen. Die Meldungen stammen von warnung.bund.de. Es ist kein API-Schlüssel erforderlich. Die Übersicht wird auf Kreisebene bereitgestellt; ein gewählter Ort steht deshalb für den zugehörigen Kreis.",
+        "data": {
+          "search": "Ort suchen"
+        }
+      },
+      "nina_settings": {
+        "title": "Warnungen einrichten",
+        "description": "Die Meldungen gelten für das Kreisgebiet. Abruf alle fünf Minuten. Zum Ändern der Filter später Konfigurieren, zum Ändern des Orts Neu konfigurieren verwenden.",
+        "data": {
+          "location_name": "Ort / zugehöriger Kreis"
+        },
+        "sections": {
+          "settings": {
+            "name": "Warnungsfilter und Sortierung",
+            "data": {
+              "minimum_severity": "Mindestwarnstufe",
+              "sort_order": "Sortierung",
+              "categories": "Warnkategorien"
+            },
+            "data_description": {
+              "minimum_severity": "Alle Warnstufen ist die Standardeinstellung.",
+              "categories": "Leer lassen, um alle Warnkategorien zu erhalten. Filter können Warnungen ausblenden."
+            }
+          }
+        }
+      },
+      "legacy_display": {
+        "title": "Samsung-Display übernehmen",
+        "description": "Übernimmt Verbindungseinstellungen und registrierte Entitäts- und Gerätekennungen. Das Display darf dabei ausgeschaltet sein. Vorher ein Home-Assistant-Backup anlegen.",
+        "data": {
+          "legacy_entry_id": "Vorhandenes Display"
+        }
       }
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "Abfrageintervall",
+        "title": "Einstellungen",
         "data": {
-          "scan_interval": "Abfrageintervall (Sekunden)"
+          "scan_interval": "Abfrageintervall (Sekunden)",
+          "minimum_severity": "Mindestwarnstufe",
+          "sort_order": "Sortierung",
+          "categories": "Warnkategorien"
         },
         "data_description": {
-          "scan_interval": "Sekunden zwischen Statusabfragen (15–900)."
+          "scan_interval": "Sekunden zwischen Statusabfragen (15–900).",
+          "minimum_severity": "Alle Warnstufen ist die Standardeinstellung.",
+          "categories": "Leer lassen, um alle Warnkategorien zu erhalten. Filter können Warnungen ausblenden."
         }
       }
     },
-    "abort": {
-      "configure_on_card": "Durchsagen bitte über „Einrichten“ auf der Dashboard-Karte konfigurieren."
+    "abort": {},
+    "error": {
+      "invalid_warning_settings": "Ort und Filter prüfen. Ungültige oder unvollständige Warnungsdaten wurden zurückgewiesen."
     }
   },
   "entity": {
@@ -112,16 +156,39 @@
           "starting": "Startet",
           "on": "Ein"
         }
+      },
+      "warning_count": {
+        "name": "Anzahl Warnungen"
+      },
+      "warning_headline": {
+        "name": "Erste Warnung"
+      },
+      "warning_severity": {
+        "name": "Höchste Warnstufe",
+        "state": {
+          "none": "Keine Warnung",
+          "Unknown": "Unbekannt",
+          "Minor": "Gering",
+          "Moderate": "Mäßig",
+          "Severe": "Schwer",
+          "Extreme": "Extrem"
+        }
       }
     },
     "binary_sensor": {
       "power": {
         "name": "Display eingeschaltet"
+      },
+      "warning": {
+        "name": "Amtliche Warnung"
       }
     },
     "button": {
       "refresh": {
         "name": "Status aktualisieren"
+      },
+      "warning_refresh": {
+        "name": "Warnungen aktualisieren"
       }
     },
     "media_player": {
@@ -213,24 +280,46 @@
         }
       },
       "name": "Laufschrift einstellen"
-    },
-    "announce": {
-      "name": "Durchsage ausgeben",
-      "description": "Ein gespeichertes Ansageprofil über die serverseitige Warteschlange ausgeben.",
-      "fields": {
-        "profile_id": {
-          "name": "Profil-ID",
-          "description": "ID des gespeicherten Profils. Sie steht im Einrichtungsdialog der Karte."
-        },
-        "message": {
-          "name": "Text",
-          "description": "Optionaler Text statt des Standardtexts."
-        },
-        "use_groupalarm": {
-          "name": "GroupAlarm-Platzhalter verwenden",
-          "description": "Platzhalter aus der konfigurierten Quellentität einsetzen."
-        }
+    }
+  },
+  "selector": {
+    "severity": {
+      "options": {
+        "Unknown": "Alle Warnstufen",
+        "Minor": "Gering oder höher",
+        "Moderate": "Mäßig oder höher",
+        "Severe": "Schwer oder höher",
+        "Extreme": "Nur extrem"
       }
+    },
+    "sort_order": {
+      "options": {
+        "severity": "Warnstufe zuerst",
+        "newest": "Neueste zuerst"
+      }
+    },
+    "category": {
+      "options": {
+        "Geo": "Geophysik",
+        "Met": "Wetter",
+        "Safety": "Allgemeine Gefahren",
+        "Security": "Sicherheit",
+        "Rescue": "Rettung / Bergung",
+        "Fire": "Feuer",
+        "Health": "Gesundheit",
+        "Env": "Umwelt",
+        "Transport": "Verkehr",
+        "Infra": "Infrastruktur",
+        "CBRNE": "Chemisch / biologisch / radiologisch / nuklear / explosiv",
+        "Other": "Sonstige"
+      }
+    }
+  },
+  "device_automation": {
+    "trigger_type": {
+      "new_warning": "Neue amtliche Warnung",
+      "warning_updated": "Amtliche Warnung aktualisiert",
+      "warnings_cleared": "Keine passende Warnung mehr"
     }
   }
 }

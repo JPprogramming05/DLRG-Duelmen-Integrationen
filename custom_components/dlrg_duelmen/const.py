@@ -3,7 +3,7 @@
 from datetime import timedelta
 from enum import StrEnum
 
-DOMAIN = "samsungtv_mdc"
+DOMAIN = "dlrg_duelmen"
 
 CONF_DISPLAY_ID = "display_id"
 CONF_PIN = "pin"

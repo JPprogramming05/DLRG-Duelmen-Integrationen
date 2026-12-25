@@ -9,7 +9,7 @@ from samsung_mdc import commands
 from samsung_mdc.connection import pack_response
 from samsung_mdc.exceptions import MDCTimeoutError, NAKError
 
-from custom_components.samsungtv_mdc.coordinator import SamsungMDCDevice
+from custom_components.dlrg_duelmen.coordinator import SamsungMDCDevice
 
 
 def device():
@@ -22,7 +22,7 @@ async def test_read_retry():
     first.status.side_effect = MDCTimeoutError("timeout")
     second = AsyncMock()
     second.status.return_value = (1, 20, 0, 33)
-    with patch("custom_components.samsungtv_mdc.coordinator.MDC", side_effect=[first, second]):
+    with patch("custom_components.dlrg_duelmen.coordinator.MDC", side_effect=[first, second]):
         d = device()
         assert await d.async_status() == (1, 20, 0, 33)
         first.close.assert_awaited_once()
