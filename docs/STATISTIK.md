@@ -48,7 +48,7 @@ Native Sensoren: **Alarmierungen heute**, **Alarmierungen im Monat**, **Alarmier
 Die JavaScript-Modul-Ressource wird automatisch eingerichtet:
 
 ```text
-/dlrg_duelmen/workspace/dlrg-workspace.js?v=0.3.1
+/dlrg_duelmen/workspace/dlrg-workspace.js?v=0.3.2
 ```
 
 Die Seitenleiste ist optional. In der DLRG-Oberfläche können berechtigte Nutzer die freigegebenen Profile ansehen und exportieren. Nur Administratoren dürfen Einstellungen ändern oder eine Aktualisierung anfordern. Berechtigungen werden im Backend geprüft.

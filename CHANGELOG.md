@@ -1,3 +1,9 @@
+# 0.3.2
+
+- Einstellungsdialog des Alarmdisplays repariert: Der Fehler „Handler AlarmOptionsFlow doesn't support step alarmdisplay“ beim Öffnen entfällt.
+- Name und GroupAlarm-/DIVERA-Quellen lassen sich wieder in bestehenden Alarmdisplay-Profilen ändern. Einträge, Gerätezuordnungen und gespeicherte Einstellungen bleiben erhalten.
+- Regressionstests für das Öffnen, Speichern und die Eingabeprüfung des Alarmdisplay-Dialogs sowie die Schrittnavigation aller Einstellungsdialoge ergänzt.
+
 # 0.3.1
 
 - Alarmstatistik mit dauerhaften lokalen Jahresarchiven vom 01.01. bis 31.12., ohne automatische Löschung und unabhängig vom HA-Recorder ergänzt.

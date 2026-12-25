@@ -36,5 +36,5 @@ Der Sensor und die bereits vorhandenen HA-Kalender lassen sich in normalen Autom
 Die Karte und die optionale DLRG-Oberfläche werden über dasselbe JavaScript-Modul geladen:
 
 ```text
-/dlrg_duelmen/workspace/dlrg-workspace.js?v=0.3.1
+/dlrg_duelmen/workspace/dlrg-workspace.js?v=0.3.2
 ```

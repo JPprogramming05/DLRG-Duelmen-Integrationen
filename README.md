@@ -18,7 +18,7 @@ Derzeit eingepflegte Funktionen:
 
 **Hinweis:** Das ist ein Community-Projekt und keine offizielle Integration von Samsung, dem BBK, GroupAlarm, DIVERA oder Home Assistant. Die Nutzung erfolgt auf eigene Verantwortung. Die Ampel ist unsere vereinfachte Darstellung der Warnstufen, keine offizielle BBK-Anzeige. Bei einer Warnung gelten die Angaben und Handlungsempfehlungen der herausgebenden Stelle. Das Alarmdisplay ergänzt die reguläre Alarmierung und ersetzt sie nicht.
 
-Version **0.3.1** · Home Assistant **2026.11 oder neuer**
+Version **0.3.2** · Home Assistant **2026.11 oder neuer**
 
 ## Installation
 
@@ -131,7 +131,7 @@ Maßgeblich ist die höchste Warnstufe aller Meldungen im **gewählten, gefilter
 Die Karten werden automatisch geladen. Falls die Kartenauswahl sie nach einem Neustart und Neuladen nicht anbietet, unter den Dashboard-Ressourcen dieses **JavaScript-Modul** ergänzen:
 
 ```text
-/dlrg_duelmen/nina/dlrg-nina-cards.js?v=0.3.1
+/dlrg_duelmen/nina/dlrg-nina-cards.js?v=0.3.2
 ```
 
 Für YAML-Dashboards ist beispielsweise diese Karte möglich:
