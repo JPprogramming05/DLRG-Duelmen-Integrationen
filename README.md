@@ -2,138 +2,86 @@
 
 # DLRG Dülmen Integrationen
 
-## Version 0.2.2
+Ich entwickle diese Integration für unsere Technik bei der DLRG Dülmen. Sie bringt Samsung-Displays mit MDC-Steuerung und amtliche NINA-Warnungen in Home Assistant. Die Funktionen lassen sich einzeln einrichten.
 
-Eine Home-Assistant-Integration für **Samsung Flip / Samsung MDC** und **amtliche Warnungen (NINA / BBK)**. Beide Funktionen werden unter **Einstellungen → Geräte & Dienste → Integration hinzufügen → DLRG Dülmen Integration** eingerichtet. Ein eigener Seitenleisten-Tab wird nicht angelegt.
+**Hinweis:** Das ist ein Community-Projekt und keine offizielle Integration von Samsung, dem BBK oder Home Assistant. Die Nutzung erfolgt auf eigene Verantwortung. Die Ampel ist unsere vereinfachte Darstellung der Warnstufen, keine offizielle BBK-Anzeige. Bei einer Warnung gelten die Angaben und Handlungsempfehlungen der herausgebenden Stelle.
 
-Repository: https://github.com/JPprogramming05/DLRG-Duelmen-Integrationen
+Version **0.2.3** · Home Assistant **2026.11 oder neuer**
 
-Voraussetzung: **Home Assistant 2026.11 oder neuer**. Die technische Domain und der Installationsordner heißen ab dieser Version **`dlrg_duelmen`**. Die Durchsagen-Funktion der Versionen 0.2.0/0.2.1 ist vorerst entfernt.
+## Installation
 
-## Installation und Aktualisierung
+1. In Home Assistant **Einstellungen → Marketplace → Aus Link hinzufügen** öffnen.
+2. Diesen Repository-Link einfügen und als **Integration** installieren:
+   ```text
+   https://github.com/JPprogramming05/DLRG-Duelmen-Integrationen
+   ```
+3. Home Assistant neu starten und die Browserseite neu laden.
+4. Unter **Einstellungen → Geräte & Dienste → Integration hinzufügen → DLRG Dülmen Integration** die gewünschte Funktion auswählen.
 
-1. Das Repository im Marketplace als benutzerdefiniertes Repository vom Typ **Integration** hinzufügen.
-2. Release **0.2.2** installieren, Home Assistant neu starten und die Browserseite vollständig neu laden.
-3. Unter **Geräte & Dienste → Integration hinzufügen → DLRG Dülmen Integration** die gewünschte Funktion auswählen.
+Updates kommen über den Marketplace. Bei manueller Installation gehört der Ordner `custom_components/dlrg_duelmen` nach `/config/custom_components/dlrg_duelmen`.
 
-Bei manueller Installation den Ordner `custom_components/dlrg_duelmen` nach `/config/custom_components/dlrg_duelmen` kopieren. Das Repository ist kein Add-on.
+Noch auf einer Version vor 0.2.2? Bitte zuerst den [Umstiegshinweis](docs/UMSTIEG.md) lesen. Dort steht auch, wie vorhandene Displays mit ihren Entitätskennungen übernommen werden.
 
-### Umstieg von samsungtv_mdc
+## Funktionen
 
-Der Domainwechsel benötigt einen bewussten Umstieg. Vorher ein Home-Assistant-Backup anlegen. Alte Display-Einträge **vor der Übernahme nicht löschen**.
+### NINA-Warnungen
 
-1. Version 0.2.2 installieren und Home Assistant neu starten. Die neuen Dateien müssen unter `/config/custom_components/dlrg_duelmen/` liegen.
-2. In **Integration hinzufügen → DLRG Dülmen Integration** erscheint bei vorhandenen alten Display-Einträgen zusätzlich **Bestehendes Display übernehmen**.
-3. Das alte Display auswählen. Verbindungseinstellungen und Optionen werden übernommen. Registrierte Entitäts-IDs, benutzerdefinierte Namen, Symbole und Gerätekennungen bleiben erhalten. Erst nach der Registry-Übernahme wird der alte Konfigurationseintrag entfernt. Das Display darf für die Übernahme ausgeschaltet sein; seine Netzwerkverbindung wird anschließend regulär erneut versucht.
-4. Für weitere alte Displays wiederholen. Existiert kein alter Display-Eintrag, **Samsung Flip** wählen und neu einrichten.
-5. Eigene Aktionen von `samsungtv_mdc.set_ticker` auf **`dlrg_duelmen.set_ticker`** ändern. Automationen mit übernommenen Entitäts-IDs können diese weiterverwenden. Explizit gespeicherte alte Konfigurationseintrags-IDs müssen auf den neuen Eintrag zeigen.
-6. Falls die frühere Installation noch einen Ordner `/config/custom_components/samsungtv_mdc/` hinterlassen hat, diesen nach erfolgreicher Übernahme aller Displays entfernen und erneut neu starten. Die neue Version benötigt ihn nicht.
+**Amtliche Warnungen (NINA)** auswählen, den Ort suchen und den passenden Treffer übernehmen. Ein API-Schlüssel ist nicht nötig. Anschließend lassen sich Mindestwarnstufe, Warnkategorien und Sortierung einstellen. Ohne Filter werden alle Warnstufen und Kategorien berücksichtigt.
 
-Alte Durchsageneinträge werden beim ersten Einrichten einer Funktion der neuen Integration entfernt. Automatisch verwaltete Ressourcen der alten Durchsagenkarte werden aus den Dashboard-Ressourcen entfernt. Bereits platzierte Karten bitte selbst aus den betreffenden Dashboards löschen. Bei YAML-verwalteten Ressourcen muss auch deren alter Karteneintrag selbst entfernt werden; die Integration schreibt keine YAML-Dateien um. Die gespeicherten Ansageprofile unter `.storage` werden als Sicherung beibehalten, aber nicht mehr geladen oder ausgeführt.
+Die Warnungen werden **alle 120 Sekunden** direkt bei `warnung.bund.de` abgerufen. Die Übersicht gilt für den zugehörigen Kreis oder die kreisfreie Stadt. Bei Dülmen ist das der **Kreis Coesfeld**, nicht ausschließlich das Stadtgebiet. Die betroffenen Teilgebiete stehen in der jeweiligen Meldung.
 
-## Amtliche Warnungen (NINA)
+Die Integration stellt Warnstatus, Anzahl, Überschrift, höchste Warnstufe und einen Button zum Aktualisieren bereit. Für Automationen gibt es am NINA-Ortsgerät die Auslöser **Neue amtliche Warnung**, **Amtliche Warnung aktualisiert** und **Keine passende Warnung mehr**. Bereits vorhandene Meldungen werden nach einem Neustart nicht erneut als neue Warnungen ausgelöst. Ein Abruffehler zählt nicht als Entwarnung.
 
-### Einrichtung
+Filter und Sortierung lassen sich über **Konfigurieren** ändern, der Ort über **Neu konfigurieren**. Weitere Angaben zu Entitäten, Ereignissen und Textvorlagen stehen in der [NINA-Dokumentation](docs/NINA.md).
 
-1. **Integration hinzufügen → DLRG Dülmen Integration → Amtliche Warnungen (NINA)** wählen.
-2. Einen Ortsnamen suchen, beispielsweise **Dülmen**. Mindestens zwei Zeichen eingeben. Bei zu vielen Treffern den Namen genauer angeben.
-3. Den Ort aus der Trefferliste auswählen.
-4. Mindestwarnstufe, Kategorien und Sortierung einstellen. Die Standardeinstellung berücksichtigt **alle Warnstufen und Kategorien** und sortiert die höchste Warnstufe nach oben.
-5. Speichern. Es ist kein API-Schlüssel und keine separate NINA-Konfiguration notwendig.
+### NINA-Ampelkarten
 
-**Räumliche Auflösung:** Das amtliche Verzeichnis ordnet den Ort dem zugehörigen Kreis bzw. der kreisfreien Stadt zu. Die BBK-Dashboard-Schnittstelle stellt die Übersicht auf dieser Ebene bereit. Für Dülmen werden damit Meldungen des Warngebiets Kreis Coesfeld abgerufen. Die Auswahl ist kein punktgenauer Standort- oder Umkreisfilter. Welche Teilgebiete eine Meldung tatsächlich betrifft, steht im Attribut `areas` der jeweiligen Warnung. Zwei Orte desselben Warnkreises benötigen keinen zweiten Eintrag.
+Im Dashboard **Bearbeiten → Karte hinzufügen** öffnen und nach **NINA** suchen. Es gibt drei Varianten:
 
-Der Abruf erfolgt alle **fünf Minuten**, nicht per Push. Eine Aktualisieren-Schaltfläche steht für manuelle Abfragen zur Verfügung. Benötigt werden ausgehende HTTPS-Verbindungen zu `warnung.bund.de` und bei der Einrichtung zum amtlichen Ortsverzeichnis von Destatis/XRepository.
-
-### Filter und Sortierung
-
-- **Mindestwarnstufe:** Alle, gering oder höher, mäßig oder höher, schwer oder höher, nur extrem. Meldungen mit unbekannter Warnstufe erscheinen bei „Alle Warnstufen“.
-- **Kategorien:** Optionale CAP-Kategorien, beispielsweise Wetter, Feuer, Gesundheit, Verkehr oder Infrastruktur. Leer bedeutet alle Kategorien. Ein Kategorienfilter kann Meldungen ausschließen; nicht jede Meldung ist so detailliert kategorisiert, wie ihr Titel vermuten lässt.
-- **Sortierung:** Warnstufe zuerst oder neueste zuerst. Bei gleicher Priorität wird nach Sendezeit und Kennung stabil sortiert.
-
-Filter und Sortierung unter **Konfigurieren** ändern. Für einen anderen Ort **Neu konfigurieren** verwenden. Mehrere unterschiedliche Warnkreise lassen sich als getrennte Einträge anlegen.
-
-### Entitäten
-
-| Entität | Inhalt |
+| Karte | Aufbau |
 | --- | --- |
-| Binärsensor „Amtliche Warnung“ | Aktiv, sobald mindestens eine passende Warnung vorliegt |
-| Sensor „Anzahl Warnungen“ | Anzahl der nach den eingestellten Filtern aktiven Meldungen |
-| Sensor „Erste Warnung“ | Überschrift der ersten Meldung nach der eingestellten Sortierung |
-| Sensor „Höchste Warnstufe“ | Höchste Warnstufe aller passenden Meldungen, unabhängig von der Sortierung |
-| Button „Warnungen aktualisieren“ | Manuelle Aktualisierung |
+| **NINA · Ampel waagerecht** | Links Grün, mittig Gelb, rechts Rot |
+| **NINA · Ampel senkrecht** | Oben Rot, mittig Gelb, unten Grün |
+| **NINA · Ampel mit Details** | Links die senkrechte Ampel, rechts „NINA • Ort“ und die Warnungsdetails |
 
-Der Binärsensor enthält `location`, `region_code` und die Liste `warnings`. Jede Meldung enthält `id`, `headline`, `severity`, `categories`, `description`, `instruction`, `sender`, `areas`, `sent`, `start`, `expires`, `url`, `message_type` und `references`. Beschreibungen und Handlungsanweisungen können das von der Quelle gelieferte HTML enthalten.
+![Die drei NINA-Ampelkarten mit Beispieldaten](docs/nina-karten.png)
 
-Ein Abfragefehler führt zu **nicht verfügbaren** Entitäten. Er bedeutet nicht „keine Warnung“. Bestehende Daten werden bei einer fehlgeschlagenen oder unvollständigen Abfrage nicht als erfolgreich geleerte Meldungsliste behandelt.
+Im Karteneditor das bereits eingerichtete Warngebiet auswählen. Ein Klick auf die Karte öffnet die Entitätsdetails. Die Karten passen sich an das helle oder dunkle Dashboard-Design an.
 
-### Automationen ohne YAML
+| Anzeige | Bedeutung |
+| --- | --- |
+| Grün | Keine passende Warnung vorhanden |
+| Gelb | Warnstufe gering oder mäßig |
+| Rot | Warnstufe schwer oder extrem |
+| Grau, alle Lampen aus | Daten fehlen, die Verbindung ist unterbrochen oder eine Warnstufe ist unbekannt |
 
-Im Automationseditor **Auslöser hinzufügen → Gerät** wählen und das eingerichtete **NINA-Ortsgerät** auswählen. Verfügbar sind:
+Maßgeblich ist die höchste Warnstufe aller Meldungen im **gewählten, gefilterten Warngebiet**. Die Sortierung der Meldungen ändert die Ampelfarbe nicht. Die Detailkarte zeigt die Meldung mit der höchsten Warnstufe und bei mehreren Meldungen deren Anzahl.
 
-- **Neue amtliche Warnung**: Eine zusätzliche passende Meldung ist seit der letzten erfolgreichen Abfrage hinzugekommen. Das funktioniert auch, wenn der Warn-Binärsensor bereits aktiv ist.
-- **Amtliche Warnung aktualisiert**: Inhalt einer bekannten Meldung hat sich geändert oder eine CAP-Aktualisierung verweist auf eine zuvor bekannte Meldung.
-- **Keine passende Warnung mehr**: Nach einer erfolgreichen Abfrage ist die zuvor nicht leere, gefilterte Meldungsliste leer. Das kann auch durch Ablauf oder Rücknahme geschehen. Es ist kein Nachweis einer ausdrücklich versendeten Entwarnung.
+Die Karten werden automatisch geladen. Falls die Kartenauswahl sie nach einem Neustart und Neuladen nicht anbietet, unter den Dashboard-Ressourcen dieses **JavaScript-Modul** ergänzen:
 
-Beim ersten erfolgreichen Abruf nach dem Start werden vorhandene Warnungen angezeigt, aber **nicht nachträglich als neue Ereignisse ausgelöst**. Wiederholte identische Abfragen erzeugen keine weiteren Auslöser. CAP-Test-/Übungsmeldungen werden nicht als reale Warnungen verwendet. Nach einer zwischenzeitlich fehlgeschlagenen Abfrage werden Änderungen gegenüber dem letzten erfolgreichen Stand ausgewertet.
+```text
+/dlrg_duelmen/nina/dlrg-nina-cards.js?v=0.2.3
+```
 
-### Ereignisse und Textvorlagen
-
-Zusätzlich wird das Ereignis **`dlrg_duelmen_warning`** veröffentlicht. Es enthält `type`, `device_id`, `config_entry_id`, `location`, `region_code` und `warning`. Bei `warnings_cleared` ist `warning` leer (`null`). Geräteauslöser stellen die Ereignisdaten ebenfalls unter `trigger.event.data` bereit.
-
-Beispiel für eine Home-Assistant-Benachrichtigung bei neuen Warnungen aller eingerichteten Warngebiete:
+Für YAML-Dashboards ist beispielsweise diese Karte möglich:
 
 ```yaml
-alias: Amtliche Warnung anzeigen
-triggers:
-  - trigger: event
-    event_type: dlrg_duelmen_warning
-    event_data:
-      type: new_warning
-actions:
-  - action: persistent_notification.create
-    data:
-      title: "{{ trigger.event.data.location }}: {{ trigger.event.data.warning.headline }}"
-      message: "{{ trigger.event.data.warning.description }}"
+type: custom:dlrg-nina-ampel-details
+entity: binary_sensor.dein_nina_warnsensor
 ```
 
-Für ein bestimmtes Warngebiet den Geräteauslöser des zugehörigen NINA-Geräts verwenden. Wer lediglich „mindestens eine Warnung aktiv“ benötigt, kann einen normalen Zustandsauslöser des Binärsensors nutzen.
+Die anderen Kartentypen heißen `custom:dlrg-nina-ampel-horizontal` und `custom:dlrg-nina-ampel-vertical`. Als Entität wird jeweils der NINA-Warn-Binärsensor dieser Integration verwendet.
 
-## Samsung Flip
+### Samsung Flip und MDC-Displays
 
-Unter **DLRG Dülmen Integration → Samsung Flip** ein eingeschaltetes Display hinzufügen. IP/Hostname, MDC-ID und Port angeben. Die MDC-ID ist ein Pflichtfeld für ganze Zahlen von **0 bis 254**, ohne vorausgewählten Wert. Standardport: **1515/TCP**. Eine PIN nur bei TLS-gesichertem MDC eintragen.
+Unter **Samsung Flip** IP-Adresse, MDC-ID und Port eintragen. Das Display muss zur Einrichtung eingeschaltet und MDC über TCP aktiviert sein. Standardport ist **1515**, die MDC-ID liegt zwischen **0 und 254**. Eine PIN wird nur für gesichertes MDC benötigt.
 
-Display zur Ersteinrichtung einschalten und MDC über TCP aktivieren. IP, Port, MDC-ID und Zugriff zwischen Home Assistant und Display müssen stimmen. Ein Ping oder offener Port allein beweist keine gültige MDC-Verbindung.
+Verfügbar sind Ein/Aus, Lautstärke, Stummschaltung, Eingang und Statusabfrage. Hintergrundbeleuchtung, Farbtemperatur und Laufschrift hängen vom Displaymodell ab und sind teilweise standardmäßig deaktiviert. Das Abfrageintervall lässt sich zwischen 15 und 900 Sekunden einstellen.
 
-| Entität / Aktion | Funktion |
-| --- | --- |
-| Media Player | Bestätigter Ein/Aus-Status, Ein/Aus, Lautstärke, Stummschaltung, Eingang |
-| Displayzustand / Binärsensor | Aus, Startet oder Ein |
-| Status aktualisieren | Manuelle Statusabfrage |
-| Hintergrundbeleuchtung / Farbtemperatur | Optionale, standardmäßig deaktivierte Entitäten; modellabhängig |
-| Laufschrift / `dlrg_duelmen.set_ticker` | Optional, nur bei Unterstützung durch das Display |
+Einschalten funktioniert nur, wenn die Netzwerksteuerung auch im Standby erreichbar bleibt. Wake-on-LAN, Bildschirmübertragung und das Festlegen einer Browser-Startseite gehören nicht zum Funktionsumfang.
 
-Abfrageintervall unter **Konfigurieren**: 15–900 Sekunden. Verbindungsdaten unter **Neu konfigurieren**. Eine PIN wird nicht vorausgefüllt: weglassen behält sie; ausdrücklich ein leeres PIN-Feld absenden deaktiviert TLS.
+## Fehler melden
 
-Bei Verbindungsverlust werden Entitäten nicht verfügbar. Einschalten über MDC benötigt erreichbare Netzwerksteuerung im Standby. Wake-on-LAN, eine Browser-Startseite und Bildschirmübertragung sind keine Funktionen dieser Erweiterung. Die Fehlerbehebung für das Schließen nie geöffneter MDC-Verbindungen bleibt enthalten.
+Bitte ein [Issue im Repository](https://github.com/JPprogramming05/DLRG-Duelmen-Integrationen/issues) öffnen und die Integrationsversion, Home-Assistant-Version und den passenden Protokolleintrag angeben. Bei Displays hilft außerdem die genaue Modellbezeichnung. Zugangsdaten und personenbezogene Inhalte vorher entfernen.
 
-## Ordner und Logos
-
-Die Installation liegt unter **`/config/custom_components/dlrg_duelmen/`**. `brand/` enthält die DLRG-Logos, `translations/` die deutschen und englischen Beschriftungen, `assets/` das DLRG-Banner und das aufbewahrte ursprüngliche Flip-Symbol. Die Logos bleiben erhalten. Es gibt keine Durchsagenkarte, Gong-Dateien oder Audio-Endpunkte mehr.
-
-## Entwicklung und Prüfumfang
-
-```sh
-python3.13 -m venv .venv
-.venv/bin/python -m pip install uv
-.venv/bin/uv pip install --override tests/constraints.txt -r requirements_test.txt
-.venv/bin/ruff check .
-.venv/bin/ruff format --check .
-.venv/bin/pytest -q
-```
-
-Das Testsystem verwendet Home Assistant 2026.2.3 / Python 3.13 und einen testweisen HTTP-Client-Override für die zu HA 2026.11+ passende pynina-Version. Der unterstützte Produktstand beginnt mit Home Assistant 2026.11. Die Tests prüfen native Konfigurationsabläufe, Übersetzungen, Entitäten und Geräteauslöser, simulierte BBK-HTTP-Antworten, CAP-Rücknahmen und Aktualisierungen, Filter, Fehlerbehandlung, Domain-Migration und die bestehende MDC-Steuerung. Sie ersetzen keinen Live-Test der BBK-Erreichbarkeit, eurer Firewall oder eurer Displays. GitHub veröffentlicht die Manifestversion erst nach erfolgreichen Tests und Hassfest.
-
-Grundlage der Display-Steuerung: [gethnet/ha-samsungtv-mdc](https://github.com/gethnet/ha-samsungtv-mdc), MIT-Lizenz. Der ursprüngliche Copyright-Vermerk bleibt in `LICENSE` erhalten.
-
-Technische Quellen: [Home Assistants NINA-Anbindung](https://www.home-assistant.io/integrations/nina/), [pynina](https://gitlab.com/DeerMaximum/pynina), [Dokumentation der BBK-Endpunkte durch bundesAPI](https://github.com/bundesAPI/nina-api), [Entity-Registry und Migration](https://contributors.home-assistant.io/core/integrations/entity-registry/).
+Die [Entwicklungshinweise](docs/ENTWICKLUNG.md) beschreiben Tests und technische Grundlagen. Die Display-Steuerung basiert auf [gethnet/ha-samsungtv-mdc](https://github.com/gethnet/ha-samsungtv-mdc); die ursprüngliche MIT-Lizenz bleibt erhalten.

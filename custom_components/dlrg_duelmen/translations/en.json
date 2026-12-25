@@ -97,7 +97,7 @@
       },
       "nina_settings": {
         "title": "Configure warnings",
-        "description": "Warnings cover the county. Updates every five minutes. Use Configure to change filters and Reconfigure to change location.",
+        "description": "Warnings cover the county. Updates every 120 seconds. Use Configure to change filters and Reconfigure to change location.",
         "data": {
           "location_name": "Town / county"
         },

@@ -34,7 +34,7 @@ def test_repository_name_and_device_integration_name_are_distinct():
     assert manifest["name"] == "DLRG Dülmen Integration"
     assert re.fullmatch(r"\d+\.\d+\.\d+", manifest["version"])
     assert (ROOT / "CHANGELOG.md").read_text().startswith(f"# {manifest['version']}\n")
-    assert f"## Version {manifest['version']}" in (ROOT / "README.md").read_text()
+    assert f"Version **{manifest['version']}**" in (ROOT / "README.md").read_text()
     assert manifest["domain"] == "dlrg_duelmen"
     for lang in ("en", "de"):
         data = json.loads((INTEGRATION / "translations" / f"{lang}.json").read_text())

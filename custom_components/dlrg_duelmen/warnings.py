@@ -186,7 +186,7 @@ class WarningCoordinator(DataUpdateCoordinator[list[dict]]):
             _LOGGER,
             name=f"NINA {entry.title}",
             config_entry=entry,
-            update_interval=timedelta(minutes=5),
+            update_interval=timedelta(seconds=120),
         )
 
     async def _async_update_data(self):

@@ -273,3 +273,10 @@ async def test_ticker_service_rejects_warning_devices(hass):
                 blocking=True,
             )
         await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_warnings_are_synchronized_every_120_seconds(hass):
+    from datetime import timedelta
+
+    coordinator = WarningCoordinator(hass, entry_for(hass))
+    assert coordinator.update_interval == timedelta(seconds=120)

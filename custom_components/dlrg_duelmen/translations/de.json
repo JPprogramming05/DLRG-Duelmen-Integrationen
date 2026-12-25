@@ -97,7 +97,7 @@
       },
       "nina_settings": {
         "title": "Warnungen einrichten",
-        "description": "Die Meldungen gelten für das Kreisgebiet. Abruf alle fünf Minuten. Zum Ändern der Filter später Konfigurieren, zum Ändern des Orts Neu konfigurieren verwenden.",
+        "description": "Die Meldungen gelten für das Kreisgebiet. Abruf alle 120 Sekunden. Zum Ändern der Filter später Konfigurieren, zum Ändern des Orts Neu konfigurieren verwenden.",
         "data": {
           "location_name": "Ort / zugehöriger Kreis"
         },

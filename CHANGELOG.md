@@ -1,3 +1,14 @@
+# 0.2.3
+
+- Drei NINA-Dashboard-Karten: waagerechte Ampel (Grün/Gelb/Rot), senkrechte Ampel (Rot/Gelb/Grün) und senkrechte Ampel mit Ort und Warnungsdetails rechts daneben.
+- Auswahl des Warngebiets im visuellen Karteneditor. Alle Varianten werden als eigene Karten in der Kartenauswahl angeboten und öffnen beim Anklicken die Entitätsdetails.
+- Ampelzuordnung: keine passende Warnung = Grün, gering/mäßig = Gelb, schwer/extrem = Rot. Fehlende, unvollständige oder unbekannte Warnungsdaten und eine unterbrochene HA-Verbindung werden neutral dargestellt.
+- Auswertung der höchsten Warnstufe aller passenden Meldungen, unabhängig von der eingestellten Sortierung. Berücksichtigt die Filter des ausgewählten Warngebiets.
+- Automatische Registrierung des JavaScript-Moduls als Dashboard-Ressource und Frontend-Modul. Aktualisiert vorhandene Einträge und lässt fremde Ressourcen und YAML-Dateien unverändert.
+- Abruf amtlicher Warnungen auf alle 120 Sekunden umgestellt. Die Karten verwenden die vorhandenen Home-Assistant-Zustände und verursachen keine zusätzlichen BBK-Abfragen.
+- README neu gefasst: Zweck und Hinweis, Installation, Funktionen. Ausführliche Umstiegs- und Entwicklungshinweise stehen in eigenen Dokumenten.
+- Zusätzliche Tests für Kartenvarianten, Zustände, Editor, sichere Textdarstellung und native Ressourcen-Auslieferung.
+
 # 0.2.2
 
 - Hauptintegration und Installationsordner auf `dlrg_duelmen` umgestellt. Samsung-Display-Steuerung bleibt enthalten.
