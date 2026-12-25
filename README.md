@@ -2,7 +2,12 @@
 
 # DLRG Dülmen Integrationen
 
-Ich entwickle diese Integration für unsere Technik bei der DLRG Dülmen. Sie bringt Samsung-Displays mit MDC-Steuerung und amtliche NINA-Warnungen in Home Assistant. Die Funktionen lassen sich einzeln einrichten.
+Eine gebündelte Marketplace Integration für den Betrieb des HomeAssistants der Hauptwache der DLRG Dülmen.
+
+Derzeit eingepflegte Funktionen:
+
+- Samsung MSC Steuerung (Bspw. Samsung Flip Displays)
+- Nina Warn abfragen inkl. Orts- / Kreiskennung
 
 **Hinweis:** Das ist ein Community-Projekt und keine offizielle Integration von Samsung, dem BBK oder Home Assistant. Die Nutzung erfolgt auf eigene Verantwortung. Die Ampel ist unsere vereinfachte Darstellung der Warnstufen, keine offizielle BBK-Anzeige. Bei einer Warnung gelten die Angaben und Handlungsempfehlungen der herausgebenden Stelle.
 
@@ -17,10 +22,6 @@ Version **0.2.4** · Home Assistant **2026.11 oder neuer**
    ```
 3. Home Assistant neu starten und die Browserseite neu laden.
 4. Unter **Einstellungen → Geräte & Dienste → Integration hinzufügen → DLRG Dülmen Integration** die gewünschte Funktion auswählen.
-
-Updates kommen über den Marketplace. Bei manueller Installation gehört der Ordner `custom_components/dlrg_duelmen` nach `/config/custom_components/dlrg_duelmen`.
-
-Noch auf einer Version vor 0.2.2? Bitte zuerst den [Umstiegshinweis](docs/UMSTIEG.md) lesen. Dort steht auch, wie vorhandene Displays mit ihren Entitätskennungen übernommen werden.
 
 ## Funktionen
 
