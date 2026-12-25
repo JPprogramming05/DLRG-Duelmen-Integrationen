@@ -50,6 +50,8 @@ Ohne offenen Alarm wird standardmäßig alle **60 Sekunden**, bei offenen Alarme
 3. Dem Display einen Namen geben, etwa „Eingang“, und die gewünschten Alarmquellen auswählen.
 4. Im Dashboard **Bearbeiten → Karte hinzufügen → DLRG Alarmdisplay** wählen und den **Quellenstatus** dieses Profils auswählen.
 
+![Alarmdisplay mit synthetischen Übungsdaten](docs/alarmdisplay.png)
+
 Die Karte zeigt Stichwort, Meldung, Einsatzort, Quelle und Alarmzeit. Bei mehreren offenen Alarmen kann man zwischen den Meldungen wechseln. Es wird keine zusätzliche Seitenleiste angelegt. Mehrere Display-Profile mit unterschiedlichen Quellen sind möglich.
 
 GroupAlarm und DIVERA liefern dieselben Felder für die Anzeige. Eine bloße Meldung „DIVERA“ wird dadurch durch das tatsächliche Stichwort ersetzt, sofern es in der Alarmierung enthalten ist. Derselbe DIVERA-Alarm für mehrere Nutzer derselben Einheit erscheint einmal. Ein GroupAlarm- und ein DIVERA-Alarm bleiben getrennte Meldungen, auch wenn sie ähnlich aussehen. Eine automatische Zusammenführung nach Uhrzeit könnte verschiedene Einsätze vermischen.

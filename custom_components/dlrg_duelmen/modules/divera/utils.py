@@ -30,16 +30,13 @@ def get_device_config_entry_ids(device: Any) -> tuple[str, ...]:
     Returns:
         Tuple of config entry ids linked to the device.
     """
-    entry_id = getattr(device, "config_entry_id", None)
-    if entry_id:
-        return (entry_id,)
-    primary = getattr(device, "primary_config_entry", None)
-    if primary:
-        return (
-            primary,
-            *(e for e in getattr(device, "config_entries", ()) if e and e != primary),
-        )
-    return ()
+    primary = getattr(device, "primary_config_entry", None) or getattr(
+        device, "config_entry_id", None
+    )
+    entries = tuple(getattr(device, "config_entries", ()) or ())
+    return ((primary,) if primary else ()) + tuple(
+        entry for entry in entries if entry and entry != primary
+    )
 
 
 def get_ucr_data_from_device(

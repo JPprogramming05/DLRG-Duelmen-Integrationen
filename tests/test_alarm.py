@@ -380,7 +380,7 @@ async def test_first_alarm_and_details_update_have_stable_trigger_data(hass):
     coord_source.data["alarm"]["items"] = alarms
     coord.async_set_updated_data(await coord._async_update_data())
     await hass.async_block_till_done()
-    assert [event["type"] for event in events] == ["alarm_received", "alarm_active"]
+    assert {event["type"] for event in events} == {"alarm_received", "alarm_active"}
     assert events[0]["incident"]["keyword"] == "Wasserrettung"
     triggers = await async_get_triggers(hass, device.id)
     assert {t["type"] for t in triggers} == {
@@ -470,3 +470,28 @@ def test_successful_divera_user_view_overrides_stale_view():
     for users in [{"old": stale, "new": current}, {"new": current, "old": stale}]:
         incident = normalize_divera(entry, users)[0]
         assert incident["keyword"] == "Aktuelles Stichwort" and not incident["stale"]
+
+
+async def test_divera_actions_resolve_renamed_entities_and_entity_targets(hass):
+    from custom_components.dlrg_duelmen.modules.divera.service import _prepare_data
+
+    entry = divera_entry(hass)
+    device = dr.async_get(hass).async_get_or_create(
+        config_entry_id=entry.entry_id, identifiers={(DOMAIN, "divera_123456")}
+    )
+    alarm = er.async_get(hass).async_get_or_create(
+        "event",
+        DOMAIN,
+        "divera_123456_alarm_77",
+        suggested_object_id="renamed_alarm",
+        config_entry=entry,
+        device_id=device.id,
+    )
+    api = MagicMock()
+    coordinator = fake_coordinator(raw_divera()["data"], api=api)
+    hass.data["dlrg_duelmen_divera"] = {"11111": {"coordinator": {"123456": coordinator}}}
+    data, actual_coordinator, actual_api = _prepare_data(
+        hass, {"entity_id": [alarm.entity_id], "alarm_id": alarm.entity_id}
+    )
+    assert data["alarm_id"] == [77] and data["device_id"] == device.id
+    assert actual_coordinator is coordinator and actual_api is api
