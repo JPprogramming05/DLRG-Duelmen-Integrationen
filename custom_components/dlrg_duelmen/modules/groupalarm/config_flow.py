@@ -135,7 +135,11 @@ class GroupAlarmFlowMixin:
         """Ask for a new API token and reload the integration with it."""
 
         errors = {}
-        entry = self._get_reauth_entry()
+        entry = (
+            self._get_reconfigure_entry()
+            if self.context.get("source") == "reconfigure"
+            else self._get_reauth_entry()
+        )
 
         if user_input is not None:
             api_token = user_input[CONF_API_TOKEN].strip()
@@ -160,6 +164,9 @@ class GroupAlarmFlowMixin:
                 return self.async_update_reload_and_abort(
                     entry,
                     data_updates={CONF_API_TOKEN: api_token},
+                    reason="reconfigure_successful"
+                    if self.context.get("source") == "reconfigure"
+                    else "reauth_successful",
                 )
 
         return self.async_show_form(

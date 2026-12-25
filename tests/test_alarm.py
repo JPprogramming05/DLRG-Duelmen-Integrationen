@@ -495,3 +495,23 @@ async def test_divera_actions_resolve_renamed_entities_and_entity_targets(hass):
     )
     assert data["alarm_id"] == [77] and data["device_id"] == device.id
     assert actual_coordinator is coordinator and actual_api is api
+
+
+async def test_groupalarm_reconfigure_uses_correct_entry_context(hass):
+    entry = ga_entry(hass)
+    with (
+        patch(
+            GA_API + ".get_organizations", new=AsyncMock(return_value=[{"id": 42, "name": "Test"}])
+        ),
+        patch(GA_API + ".get_user", new=AsyncMock(return_value={"id": 1})),
+        patch("custom_components.dlrg_duelmen.async_setup_entry", new=AsyncMock(return_value=True)),
+    ):
+        result = await hass.config_entries.flow.async_init(
+            DOMAIN, context={"source": "reconfigure", "entry_id": entry.entry_id}
+        )
+        assert result["step_id"] == "groupalarm_reauth_confirm"
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], {"api_token": "replacement"}
+        )
+        assert result["reason"] == "reconfigure_successful"
+        assert entry.data["api_token"] == "replacement"
