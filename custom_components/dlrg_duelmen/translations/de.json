@@ -167,11 +167,11 @@
         "name": "Höchste Warnstufe",
         "state": {
           "none": "Keine Warnung",
-          "Unknown": "Unbekannt",
-          "Minor": "Gering",
-          "Moderate": "Mäßig",
-          "Severe": "Schwer",
-          "Extreme": "Extrem"
+          "unknown": "Unbekannt",
+          "minor": "Gering",
+          "moderate": "Mäßig",
+          "severe": "Schwer",
+          "extreme": "Extrem"
         }
       }
     },
@@ -285,11 +285,11 @@
   "selector": {
     "severity": {
       "options": {
-        "Unknown": "Alle Warnstufen",
-        "Minor": "Gering oder höher",
-        "Moderate": "Mäßig oder höher",
-        "Severe": "Schwer oder höher",
-        "Extreme": "Nur extrem"
+        "unknown": "Alle Warnstufen",
+        "minor": "Gering oder höher",
+        "moderate": "Mäßig oder höher",
+        "severe": "Schwer oder höher",
+        "extreme": "Nur extrem"
       }
     },
     "sort_order": {
@@ -300,18 +300,18 @@
     },
     "category": {
       "options": {
-        "Geo": "Geophysik",
-        "Met": "Wetter",
-        "Safety": "Allgemeine Gefahren",
-        "Security": "Sicherheit",
-        "Rescue": "Rettung / Bergung",
-        "Fire": "Feuer",
-        "Health": "Gesundheit",
-        "Env": "Umwelt",
-        "Transport": "Verkehr",
-        "Infra": "Infrastruktur",
-        "CBRNE": "Chemisch / biologisch / radiologisch / nuklear / explosiv",
-        "Other": "Sonstige"
+        "geo": "Geophysik",
+        "met": "Wetter",
+        "safety": "Allgemeine Gefahren",
+        "security": "Sicherheit",
+        "rescue": "Rettung / Bergung",
+        "fire": "Feuer",
+        "health": "Gesundheit",
+        "env": "Umwelt",
+        "transport": "Verkehr",
+        "infra": "Infrastruktur",
+        "cbrne": "Chemisch / biologisch / radiologisch / nuklear / explosiv",
+        "other": "Sonstige"
       }
     }
   },

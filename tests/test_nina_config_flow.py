@@ -11,7 +11,7 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 from custom_components.dlrg_duelmen.const import DOMAIN
 
 MATCHES = {"Dülmen (Coesfeld)": "055580000000"}
-SETTINGS = {"minimum_severity": "Unknown", "sort_order": "severity", "categories": []}
+SETTINGS = {"minimum_severity": "unknown", "sort_order": "severity", "categories": []}
 
 
 async def start(hass):
@@ -125,11 +125,11 @@ async def test_options_change_filters_without_an_api_call(hass):
     entry.add_to_hass(hass)
     form = await hass.config_entries.options.async_init(entry.entry_id)
     result = await hass.config_entries.options.async_configure(
-        form["flow_id"], {**SETTINGS, "minimum_severity": "Severe", "categories": ["Fire"]}
+        form["flow_id"], {**SETTINGS, "minimum_severity": "severe", "categories": ["fire"]}
     )
     assert result["type"] == FlowResultType.CREATE_ENTRY
-    assert entry.options["minimum_severity"] == "Severe"
-    assert entry.options["categories"] == ["Fire"]
+    assert entry.options["minimum_severity"] == "severe"
+    assert entry.options["categories"] == ["fire"]
 
 
 async def test_reconfigure_changes_location_and_unique_id(hass):

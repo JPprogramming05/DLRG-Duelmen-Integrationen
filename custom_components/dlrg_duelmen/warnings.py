@@ -193,13 +193,16 @@ class WarningCoordinator(DataUpdateCoordinator[list[dict]]):
         try:
             async with asyncio.timeout(60):
                 warnings = await self.client.async_fetch()
-            threshold = self.settings.get("minimum_severity", "Unknown")
-            categories = set(self.settings.get("categories", []))
+            threshold = self.settings.get("minimum_severity", "unknown").capitalize()
+            categories = {value.lower() for value in self.settings.get("categories", [])}
             warnings = [
                 item
                 for item in warnings
                 if SEVERITIES[item["severity"]] >= SEVERITIES[threshold]
-                and (not categories or categories.intersection(item["categories"]))
+                and (
+                    not categories
+                    or categories.intersection(value.lower() for value in item["categories"])
+                )
             ]
             # Ordering is deterministic even for equal timestamps/severities.
             if self.settings.get("sort_order", "severity") == "newest":

@@ -167,11 +167,11 @@
         "name": "Highest severity",
         "state": {
           "none": "No warning",
-          "Unknown": "Unknown",
-          "Minor": "Minor",
-          "Moderate": "Moderate",
-          "Severe": "Severe",
-          "Extreme": "Extreme"
+          "unknown": "Unknown",
+          "minor": "Minor",
+          "moderate": "Moderate",
+          "severe": "Severe",
+          "extreme": "Extreme"
         }
       }
     },
@@ -285,11 +285,11 @@
   "selector": {
     "severity": {
       "options": {
-        "Unknown": "All severities",
-        "Minor": "Minor or higher",
-        "Moderate": "Moderate or higher",
-        "Severe": "Severe or higher",
-        "Extreme": "Extreme only"
+        "unknown": "All severities",
+        "minor": "Minor or higher",
+        "moderate": "Moderate or higher",
+        "severe": "Severe or higher",
+        "extreme": "Extreme only"
       }
     },
     "sort_order": {
@@ -300,18 +300,18 @@
     },
     "category": {
       "options": {
-        "Geo": "Geophysical",
-        "Met": "Weather",
-        "Safety": "General safety",
-        "Security": "Security",
-        "Rescue": "Rescue",
-        "Fire": "Fire",
-        "Health": "Health",
-        "Env": "Environment",
-        "Transport": "Transport",
-        "Infra": "Infrastructure",
-        "CBRNE": "CBRNE",
-        "Other": "Other"
+        "geo": "Geophysical",
+        "met": "Weather",
+        "safety": "General safety",
+        "security": "Security",
+        "rescue": "Rescue",
+        "fire": "Fire",
+        "health": "Health",
+        "env": "Environment",
+        "transport": "Transport",
+        "infra": "Infrastructure",
+        "cbrne": "CBRNE",
+        "other": "Other"
       }
     }
   },

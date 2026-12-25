@@ -470,10 +470,10 @@ def warning_options_schema(defaults=None):
     return vol.Schema(
         {
             vol.Required(
-                "minimum_severity", default=defaults.get("minimum_severity", "Unknown")
+                "minimum_severity", default=defaults.get("minimum_severity", "unknown")
             ): selector.SelectSelector(
                 selector.SelectSelectorConfig(
-                    options=list(SEVERITIES),
+                    options=[value.lower() for value in SEVERITIES],
                     translation_key="severity",
                     mode=selector.SelectSelectorMode.DROPDOWN,
                 )
@@ -491,7 +491,7 @@ def warning_options_schema(defaults=None):
                 "categories", default=defaults.get("categories", [])
             ): selector.SelectSelector(
                 selector.SelectSelectorConfig(
-                    options=list(CATEGORIES),
+                    options=[value.lower() for value in CATEGORIES],
                     multiple=True,
                     translation_key="category",
                     mode=selector.SelectSelectorMode.DROPDOWN,

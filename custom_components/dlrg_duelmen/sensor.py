@@ -71,7 +71,7 @@ class NinaWarningSensor(WarningEntity, SensorEntity):
         self.key = key
         if key == "warning_severity":
             self._attr_device_class = SensorDeviceClass.ENUM
-            self._attr_options = ["none", *SEVERITIES]
+            self._attr_options = ["none", *(value.lower() for value in SEVERITIES)]
 
     @property
     def native_value(self):
@@ -81,7 +81,7 @@ class NinaWarningSensor(WarningEntity, SensorEntity):
         if self.key == "warning_headline":
             return warnings[0]["headline"][:255] if warnings else None
         return (
-            max(warnings, key=lambda item: SEVERITIES[item["severity"]])["severity"]
+            max(warnings, key=lambda item: SEVERITIES[item["severity"]])["severity"].lower()
             if warnings
             else "none"
         )
