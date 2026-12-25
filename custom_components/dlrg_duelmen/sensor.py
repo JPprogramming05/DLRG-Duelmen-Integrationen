@@ -29,6 +29,12 @@ async def async_setup_entry(
 
     if await async_setup_provider_platform(_hass, entry, async_add_entities, "sensor"):
         return
+    if entry.data.get("module") in {"statistics", "jet"}:
+        from .workspace_entity import WorkspaceEntity
+
+        keys = ("today", "month", "year") if entry.data["module"] == "statistics" else ("next",)
+        async_add_entities([WorkspaceEntity(entry.runtime_data, key) for key in keys])
+        return
     if entry.data.get("module") == "alarmdisplay":
         from .alarm_entity import AlarmSensor
 

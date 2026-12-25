@@ -51,7 +51,7 @@ async def test_old_local_resource_is_updated_and_duplicates_removed(hass):
     )
     await async_setup_frontend(hass)
     items = resources.async_items()
-    assert len(items) == 4
+    assert len(items) == 5
     assert other in items and remote in items
     updated = next(item for item in items if item["id"] == first["id"])
     assert updated["url"] == hass.data[DATA_KEY]

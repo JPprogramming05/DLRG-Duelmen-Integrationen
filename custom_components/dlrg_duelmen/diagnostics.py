@@ -13,6 +13,15 @@ async def async_get_config_entry_diagnostics(
 ) -> dict:
     """Never include TLS PINs or identifying device addresses in diagnostics."""
     module = entry.data.get("module")
+    if module in {"statistics", "jet"}:
+        runtime = entry.runtime_data
+        return {
+            "module": module,
+            "available": runtime.last_update_success,
+            "archive_record_count": len(runtime.archive["records"])
+            if module == "statistics"
+            else None,
+        }
     if module in {"groupalarm", "divera", "alarmdisplay"}:
         runtime = getattr(entry, "runtime_data", None)
         if module == "alarmdisplay":

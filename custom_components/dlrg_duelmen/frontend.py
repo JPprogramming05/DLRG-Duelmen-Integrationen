@@ -28,6 +28,9 @@ async def async_setup_frontend(hass):
         "version"
     ]
     await _async_register_module(hass, root, version, ALARM_CARD_PATH, "dlrg-alarmdisplay-card.js")
+    await _async_register_module(
+        hass, root, version, "/dlrg_duelmen/workspace/dlrg-workspace.js", "dlrg-workspace.js"
+    )
     url = f"{CARD_PATH}?v={version}"
     await hass.http.async_register_static_paths(
         [StaticPathConfig(CARD_PATH, str(root / "assets/dlrg-nina-cards.js"), True)]

@@ -40,7 +40,9 @@
       "invalid_credentials": "Invalid username or password.",
       "no_external_url": "No external URL configured.",
       "no_data": "No data received, please check the logs for details.",
-      "invalid_alarm_sources": "Select at least one valid alarm source and enter a name."
+      "invalid_alarm_sources": "Select at least one valid alarm source and enter a name.",
+      "invalid_statistics": "Check sources and mappings. One category per line: Category = keyword, keyword.",
+      "calendar_read_failed": "Calendar could not be read. Check the URL, permission and connection."
     },
     "step": {
       "reconfigure": {
@@ -105,7 +107,9 @@
           "legacy_display": "Import existing display",
           "groupalarm": "GroupAlarm",
           "divera": "DIVERA 24/7",
-          "alarmdisplay": "Alarmdisplay"
+          "alarmdisplay": "Alarmdisplay",
+          "statistics": "Alarm statistics",
+          "jet": "Appointment tracker / JET"
         },
         "description": "Choose a function."
       },
@@ -223,6 +227,46 @@
           "name": "Name",
           "sources": "Alarm sources"
         }
+      },
+      "statistics": {
+        "title": "Alarm statistics",
+        "description": "Permanent calendar-year archives. Available past alarms are imported; completeness cannot be guaranteed. Separate keywords with commas or newlines. One category per line: Category = keyword, keyword.",
+        "data": {
+          "name": "Name",
+          "sources": "Alarm sources",
+          "exclude_probes": "Exclude test alarms",
+          "probe_terms": "Test alarm keywords",
+          "category_rules": "Keyword categories",
+          "show_panel": "Show DLRG Dülmen sidebar"
+        }
+      },
+      "jet": {
+        "title": "Appointment tracker / JET",
+        "description": "Read events from your existing calendar.",
+        "menu_options": {
+          "jet_calendar": "Existing HA calendar",
+          "jet_ical": "iCal subscription"
+        }
+      },
+      "jet_calendar": {
+        "title": "Appointment tracker / JET",
+        "description": "Read-only calendar. Match keywords in event titles; leave empty for all events. A personal ISC subscription contains only your own registered duties.",
+        "data": {
+          "name": "Name",
+          "calendar_entity": "Calendar",
+          "title_filter": "Title filter (empty = all events)",
+          "show_panel": "Show DLRG Dülmen sidebar"
+        }
+      },
+      "jet_ical": {
+        "title": "Appointment tracker / JET",
+        "description": "Read-only calendar. Match keywords in event titles; leave empty for all events. A personal ISC subscription contains only your own registered duties.",
+        "data": {
+          "name": "Name",
+          "ics_url": "iCal calendar URL",
+          "title_filter": "Title filter (empty = all events)",
+          "show_panel": "Show DLRG Dülmen sidebar"
+        }
       }
     }
   },
@@ -296,6 +340,35 @@
           "name": "Name",
           "sources": "Alarm sources"
         }
+      },
+      "statistics_options": {
+        "title": "Alarm statistics",
+        "description": "Permanent calendar-year archives. Available past alarms are imported; completeness cannot be guaranteed. Separate keywords with commas or newlines. One category per line: Category = keyword, keyword.",
+        "data": {
+          "sources": "Alarm sources",
+          "exclude_probes": "Exclude test alarms",
+          "probe_terms": "Test alarm keywords",
+          "category_rules": "Keyword categories",
+          "show_panel": "Show DLRG Dülmen sidebar"
+        }
+      },
+      "jet_calendar": {
+        "title": "Appointment tracker / JET",
+        "description": "Read-only calendar. Match keywords in event titles; leave empty for all events. A personal ISC subscription contains only your own registered duties.",
+        "data": {
+          "calendar_entity": "Calendar",
+          "title_filter": "Title filter (empty = all events)",
+          "show_panel": "Show DLRG Dülmen sidebar"
+        }
+      },
+      "jet_ical": {
+        "title": "Appointment tracker / JET",
+        "description": "Read-only calendar. Match keywords in event titles; leave empty for all events. A personal ISC subscription contains only your own registered duties.",
+        "data": {
+          "ics_url": "iCal calendar URL",
+          "title_filter": "Title filter (empty = all events)",
+          "show_panel": "Show DLRG Dülmen sidebar"
+        }
       }
     },
     "abort": {
@@ -304,7 +377,9 @@
     "error": {
       "invalid_warning_settings": "Check location and filters. Invalid warning data was rejected.",
       "cannot_connect": "Connection to GroupAlarm API failed",
-      "invalid_alarm_sources": "Select at least one valid alarm source and enter a name."
+      "invalid_alarm_sources": "Select at least one valid alarm source and enter a name.",
+      "invalid_statistics": "Check sources and mappings. One category per line: Category = keyword, keyword.",
+      "calendar_read_failed": "Calendar could not be read. Check the URL, permission and connection."
     }
   },
   "entity": {
@@ -369,6 +444,18 @@
       },
       "alarm_address": {
         "name": "Incident location"
+      },
+      "statistics_today": {
+        "name": "Alarms today"
+      },
+      "statistics_month": {
+        "name": "Alarms this month"
+      },
+      "statistics_year": {
+        "name": "Alarms this year"
+      },
+      "next_appointment": {
+        "name": "Next appointment"
       }
     },
     "binary_sensor": {

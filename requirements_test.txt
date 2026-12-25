@@ -3,3 +3,4 @@ python-samsung-mdc==1.17.0
 pynina==1.0.4
 ruff==0.17.8
 home-assistant-frontend==20260128.6
+ical==13.2.0

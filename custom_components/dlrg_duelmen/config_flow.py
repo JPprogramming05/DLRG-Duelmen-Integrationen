@@ -40,6 +40,7 @@ from .modules.divera.options_flow import DiveraControlOptionsFlow
 from .modules.groupalarm.config_flow import GroupAlarmFlowMixin
 from .modules.groupalarm.options_flow import GroupAlarmOptionsFlow
 from .warnings import CATEGORIES, SEVERITIES, BBKClient, async_search_regions
+from .workspace_flow import NEW_MODULES, WorkspaceFlowMixin, WorkspaceOptionsFlow
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -174,7 +175,12 @@ def _error_key(err: Exception) -> tuple[str, str]:
 
 
 class SamsungFlipConfigFlow(
-    AlarmFlowMixin, GroupAlarmFlowMixin, DiveraFlowMixin, ConfigFlow, domain=DOMAIN
+    WorkspaceFlowMixin,
+    AlarmFlowMixin,
+    GroupAlarmFlowMixin,
+    DiveraFlowMixin,
+    ConfigFlow,
+    domain=DOMAIN,
 ):
     """Configure a local Samsung MDC display."""
 
@@ -185,7 +191,14 @@ class SamsungFlipConfigFlow(
         for entry in self._async_current_entries(include_ignore=False):
             if entry.entry_id == self.context.get("entry_id"):
                 continue
-            if entry.data.get("module") in {"nina", "groupalarm", "divera", "alarmdisplay"}:
+            if entry.data.get("module") in {
+                "nina",
+                "groupalarm",
+                "divera",
+                "alarmdisplay",
+                "statistics",
+                "jet",
+            }:
                 continue
             current = _current_entry_values(entry)
             if all(
@@ -209,6 +222,8 @@ class SamsungFlipConfigFlow(
             "groupalarm": "GroupAlarm",
             "divera": "DIVERA 24/7",
             "alarmdisplay": "Alarmdisplay",
+            "statistics": "Alarmstatistik" if german else "Alarm statistics",
+            "jet": "Terminanzeige / JET" if german else "Appointment tracker / JET",
         }
         if any(
             entry.data.get("module") != "announcements"
@@ -366,7 +381,12 @@ class SamsungFlipConfigFlow(
         current_entry = self.hass.config_entries.async_get_entry(self.context.get("entry_id", ""))
         if current_entry and current_entry.data.get("module") == "groupalarm":
             return await self.async_step_groupalarm_reauth_confirm()
-        if current_entry and current_entry.data.get("module") in {"divera", "alarmdisplay"}:
+        if current_entry and current_entry.data.get("module") in {
+            "divera",
+            "alarmdisplay",
+            "statistics",
+            "jet",
+        }:
             return self.async_abort(reason="use_options")
         entry = self.hass.config_entries.async_get_entry(self.context.get("entry_id", ""))
         if entry and entry.data.get("module") == "nina":
@@ -378,7 +398,12 @@ class SamsungFlipConfigFlow(
         current_entry = self.hass.config_entries.async_get_entry(self.context.get("entry_id", ""))
         if current_entry and current_entry.data.get("module") == "groupalarm":
             return await self.async_step_groupalarm_reauth_confirm()
-        if current_entry and current_entry.data.get("module") in {"divera", "alarmdisplay"}:
+        if current_entry and current_entry.data.get("module") in {
+            "divera",
+            "alarmdisplay",
+            "statistics",
+            "jet",
+        }:
             return self.async_abort(reason="use_options")
         return await self.async_step_reauth_confirm()
 
@@ -432,6 +457,8 @@ class SamsungFlipConfigFlow(
     @staticmethod
     @callback
     def async_get_options_flow(config_entry: ConfigEntry) -> OptionsFlow:
+        if config_entry.data.get("module") in NEW_MODULES:
+            return WorkspaceOptionsFlow()
         if config_entry.data.get("module") == "groupalarm":
             return GroupAlarmOptionsFlow()
         if config_entry.data.get("module") == "divera":

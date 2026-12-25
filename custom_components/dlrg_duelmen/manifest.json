@@ -1,23 +1,27 @@
 {
   "domain": "dlrg_duelmen",
-  "name": "DLRG Dülmen Integration",
+  "name": "DLRG D\u00fclmen Integration",
   "codeowners": [
     "@JPprogramming05"
   ],
   "config_flow": true,
   "dependencies": [
+    "calendar",
     "device_automation",
     "frontend",
     "http",
-    "lovelace"
+    "lovelace",
+    "panel_custom",
+    "websocket_api"
   ],
   "documentation": "https://github.com/JPprogramming05/DLRG-Duelmen-Integrationen",
   "integration_type": "hub",
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/JPprogramming05/DLRG-Duelmen-Integrationen/issues",
   "requirements": [
+    "ical>=13.2.0",
     "pynina>=1.0.4",
     "python-samsung-mdc==1.17.0"
   ],
-  "version": "0.3.0"
+  "version": "0.3.1"
 }

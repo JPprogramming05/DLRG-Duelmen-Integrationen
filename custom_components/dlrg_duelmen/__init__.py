@@ -20,6 +20,7 @@ from samsung_mdc.commands import TICKER
 from samsung_mdc.exceptions import MDCError, MDCTLSAuthFailed, MDCTLSRequired
 
 from .alarm import AlarmCoordinator
+from .appointments import AppointmentCoordinator
 from .const import (
     CONF_DISPLAY_ID,
     CONF_PIN,
@@ -36,7 +37,9 @@ from .migration import (
     async_migrate_display,
 )
 from .providers import PROVIDERS, provider_module
+from .statistics import StatisticsCoordinator
 from .warnings import WarningCoordinator
+from .workspace import RUNTIMES, async_setup_workspace, async_update_panel
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -85,11 +88,25 @@ async def async_setup(hass: HomeAssistant, _config: ConfigType) -> bool:
     async_install_legacy_cleanup_listener(hass)
     await async_cleanup_announcements(hass)
     await async_setup_frontend(hass)
+    await async_setup_workspace(hass)
     return True
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: SamsungTVMDCConfigEntry) -> bool:
     """Set up Samsung Flip Integration from a config entry."""
+    if entry.data.get("module") in {"statistics", "jet"}:
+        coordinator = (
+            StatisticsCoordinator(hass, entry)
+            if entry.data["module"] == "statistics"
+            else AppointmentCoordinator(hass, entry)
+        )
+        await coordinator.async_config_entry_first_refresh()
+        entry.runtime_data = coordinator
+        entry.async_on_unload(entry.add_update_listener(_async_update_listener))
+        await hass.config_entries.async_forward_entry_setups(entry, [Platform.SENSOR])
+        hass.data.setdefault(RUNTIMES, {})[entry.entry_id] = coordinator
+        await async_update_panel(hass)
+        return True
     if entry.data.get("module") in PROVIDERS:
         return await provider_module(entry.data["module"]).async_setup_entry(hass, entry)
     if entry.data.get("module") == "alarmdisplay":
@@ -153,6 +170,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: SamsungTVMDCConfigEntry)
 
 async def async_unload_entry(hass: HomeAssistant, entry: SamsungTVMDCConfigEntry) -> bool:
     """Unload a config entry."""
+    if entry.data.get("module") in {"statistics", "jet"}:
+        unloaded = await hass.config_entries.async_unload_platforms(entry, [Platform.SENSOR])
+        if unloaded:
+            hass.data.get(RUNTIMES, {}).pop(entry.entry_id, None)
+            await async_update_panel(hass)
+        return unloaded
     if entry.data.get("module") in PROVIDERS:
         return await provider_module(entry.data["module"]).async_unload_entry(hass, entry)
     if entry.data.get("module") == "alarmdisplay":
@@ -273,7 +296,8 @@ async def _async_entry_from_call(call: ServiceCall) -> SamsungTVMDCConfigEntry:
         entry is None
         or entry.domain != DOMAIN
         or entry.state is not ConfigEntryState.LOADED
-        or entry.data.get("module") in {"nina", "groupalarm", "divera", "alarmdisplay"}
+        or entry.data.get("module")
+        in {"nina", "groupalarm", "divera", "alarmdisplay", "statistics", "jet"}
     ):
         msg = "Ticker target is missing or not loaded"
         raise ServiceValidationError(msg)

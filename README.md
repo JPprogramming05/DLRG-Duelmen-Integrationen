@@ -12,10 +12,13 @@ Derzeit eingepflegte Funktionen:
 - DIVERA 24/7 mit Alarmdetails, Status- und Fahrzeugfunktionen
 - Gemeinsames Alarmdisplay für GroupAlarm und DIVERA als Dashboard-Karte
 - Gemeinsame Alarm-Auslöser für Automationen
+- Dauerhafte Jahresstatistik mit Probenfilter und CSV-Export
+- Terminkarte für JET und andere Termine aus vorhandenen Kalendern
+- Optionale DLRG-Oberfläche in der Seitenleiste
 
 **Hinweis:** Das ist ein Community-Projekt und keine offizielle Integration von Samsung, dem BBK, GroupAlarm, DIVERA oder Home Assistant. Die Nutzung erfolgt auf eigene Verantwortung. Die Ampel ist unsere vereinfachte Darstellung der Warnstufen, keine offizielle BBK-Anzeige. Bei einer Warnung gelten die Angaben und Handlungsempfehlungen der herausgebenden Stelle. Das Alarmdisplay ergänzt die reguläre Alarmierung und ersetzt sie nicht.
 
-Version **0.3.0** · Home Assistant **2026.11 oder neuer**
+Version **0.3.1** · Home Assistant **2026.11 oder neuer**
 
 ## Installation
 
@@ -28,6 +31,36 @@ Version **0.3.0** · Home Assistant **2026.11 oder neuer**
 4. Unter **Einstellungen → Geräte & Dienste → Integration hinzufügen → DLRG Dülmen Integration** die gewünschte Funktion auswählen.
 
 ## Funktionen
+
+### DLRG-Oberfläche
+
+Bei der Einrichtung einer **Alarmstatistik** oder **Terminanzeige / JET** kann die Seitenleiste **DLRG Dülmen** aktiviert werden. Dort findest du die Übersicht, Jahresstatistiken und Einstellungen. Die Karten lassen sich weiterhin einzeln auf euren Dashboards verwenden.
+
+Administratoren können in der Oberfläche Filter, Kategorien und Anzeigeoptionen ändern. Neue Funktionen und Zugangsdaten werden über Geräte & Dienste eingerichtet. Die Oberfläche bleibt sichtbar, solange mindestens ein geladenes Profil den Seitenleisteneintrag aktiviert hat.
+
+![DLRG-Oberfläche mit synthetischen Beispieldaten](docs/workspace.png)
+
+### Alarmstatistik
+
+**Alarmstatistik** auswählen, einen Namen vergeben und die gewünschten GroupAlarm- und DIVERA-Quellen auswählen. Die Checkbox **Probealarme ausschließen** ist zunächst aktiviert. Die Stichwortliste lässt sich anpassen; voreingestellt sind Probe, Probealarm, Probealarme, Funkprobe und Testalarm. Groß- und Kleinschreibung spielen keine Rolle. Ganze Begriffe werden berücksichtigt, damit etwa „Probenentnahme“ nicht als Probealarm zählt.
+
+Jedes Kalenderjahr wird vom **01.01. bis 31.12.** ausgewertet. Alte Jahre bleiben im lokalen Archiv erhalten, ohne automatische Löschung. Verfügbare ältere Alarmierungen aus den geladenen Anbieter-Daten werden anhand ihres ursprünglichen Datums übernommen. Die Schnittstellen liefern keinen garantiert vollständigen historischen Bestand; die Karte weist darauf hin. Ein erneuter Abruf desselben Alarms zählt ihn nicht doppelt.
+
+Probealarme bleiben im Archiv gekennzeichnet. Bei aktiviertem Haken sind sie aus den Kennzahlen ausgeschlossen. Dadurch lässt sich der Haken auch für ältere Jahresauswertungen ändern. Der Filter wirkt ausschließlich auf die Statistik. Die Zuordnung zu Kategorien kannst du ebenfalls konfigurieren.
+
+Die Karte **DLRG Alarmstatistik** zeigt Jahreszahlen, Verteilung nach Monaten, Wochentagen, Uhrzeiten oder Kategorien sowie einen CSV-Export. Sensoren für heute, den aktuellen Monat und das aktuelle Jahr stehen für eigene Automationen bereit. Gezählt werden Alarmierungen je Anbieter; zwei Meldungen aus GroupAlarm und DIVERA sind nicht automatisch ein gemeinsamer Einsatz.
+
+Weitere Angaben zu Archiv, Datengrundlage und Export stehen in [Alarmstatistik](docs/STATISTIK.md).
+
+### Terminanzeige / JET
+
+Die Termine werden weiterhin in eurem bestehenden Kalender beziehungsweise ISC-Wachplan gepflegt. Unter **Terminanzeige / JET** einen vorhandenen HA-Kalender oder einen **iCal-Kalenderlink** auswählen. Der Titelfilter ist mit „JET“ vorbelegt und kann geändert oder geleert werden.
+
+Die Karte **DLRG Nächster Termin** zeigt den nächsten passenden oder gerade laufenden Termin mit Titel, Datum, Uhrzeit, Ort und Tagesabstand. Die Beschreibung lässt sich optional aufklappen. Wiederholungen und ganztägige Termine werden berücksichtigt. Kalenderdaten werden alle fünf Minuten neu gelesen; die Auswahl des nächsten Termins wird jede Minute abgeglichen. Fehler werden als veralteter beziehungsweise unklarer Stand angezeigt.
+
+Beim persönlichen iCal-Link des ISC-Wachplans sind nur die eigenen eingetragenen Dienste enthalten. Für die Wachenanzeige muss die gewählte Quelle deshalb alle gewünschten JET-Termine enthalten. Die Integration liest den Kalender und verändert keine Termine oder Anmeldungen im ISC.
+
+Die Einrichtung ist in [Terminkarte und Kalenderquellen](docs/TERMINE.md) beschrieben.
 
 ### GroupAlarm
 
@@ -52,7 +85,7 @@ Ohne offenen Alarm wird standardmäßig alle **60 Sekunden**, bei offenen Alarme
 
 ![Alarmdisplay mit synthetischen Übungsdaten](docs/alarmdisplay.png)
 
-Die Karte zeigt Stichwort, Meldung, Einsatzort, Quelle und Alarmzeit. Bei mehreren offenen Alarmen kann man zwischen den Meldungen wechseln. Es wird keine zusätzliche Seitenleiste angelegt. Mehrere Display-Profile mit unterschiedlichen Quellen sind möglich.
+Die Karte zeigt Stichwort, Meldung, Einsatzort, Quelle und Alarmzeit. Bei mehreren offenen Alarmen kann man zwischen den Meldungen wechseln. Das Alarmdisplay benötigt keinen eigenen Seitenleisteneintrag. Mehrere Display-Profile mit unterschiedlichen Quellen sind möglich.
 
 GroupAlarm und DIVERA liefern dieselben Felder für die Anzeige. Eine bloße Meldung „DIVERA“ wird dadurch durch das tatsächliche Stichwort ersetzt, sofern es in der Alarmierung enthalten ist. Derselbe DIVERA-Alarm für mehrere Nutzer derselben Einheit erscheint einmal. Ein GroupAlarm- und ein DIVERA-Alarm bleiben getrennte Meldungen, auch wenn sie ähnlich aussehen. Eine automatische Zusammenführung nach Uhrzeit könnte verschiedene Einsätze vermischen.
 
@@ -98,7 +131,7 @@ Maßgeblich ist die höchste Warnstufe aller Meldungen im **gewählten, gefilter
 Die Karten werden automatisch geladen. Falls die Kartenauswahl sie nach einem Neustart und Neuladen nicht anbietet, unter den Dashboard-Ressourcen dieses **JavaScript-Modul** ergänzen:
 
 ```text
-/dlrg_duelmen/nina/dlrg-nina-cards.js?v=0.3.0
+/dlrg_duelmen/nina/dlrg-nina-cards.js?v=0.3.1
 ```
 
 Für YAML-Dashboards ist beispielsweise diese Karte möglich:

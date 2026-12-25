@@ -1,3 +1,14 @@
+# 0.3.1
+
+- Alarmstatistik mit dauerhaften lokalen Jahresarchiven vom 01.01. bis 31.12., ohne automatische Löschung und unabhängig vom HA-Recorder ergänzt.
+- Verfügbare historische Alarme aus den geladenen GroupAlarm-/DIVERA-Daten werden übernommen. Eindeutige Anbieter-IDs verhindern Doppelzählungen bei Abrufen und Neustarts.
+- Checkbox „Probealarme ausschließen“, bearbeitbare Stichwörter und Kategorien ergänzt. Die Checkbox berücksichtigt auch gekennzeichnete ältere Alarme; Alarmdisplay und Auslöser bleiben unabhängig davon.
+- Dashboard-Karte „DLRG Alarmstatistik“ mit Jahresauswahl, Monats-, Wochen-, Stunden- und Kategorieauswertung sowie CSV-Export ergänzt. Native Sensoren für Tag, Monat und Jahr bereitgestellt.
+- Reine Terminanzeige für vorhandene HA-Kalender oder iCal-Abonnements ergänzt. Keine eigene Ausbildungs- oder Teilnehmerplanung.
+- Dashboard-Karte „DLRG Nächster Termin“ mit Titelfilter, Datum, Uhrzeit, Ort, Tagesabstand und optionaler Beschreibung ergänzt. Wiederholungen, ganztägige und abgesagte Termine berücksichtigt.
+- Optionale Seitenleiste „DLRG Dülmen“ mit Übersicht, Statistik und Einstellungen ergänzt. Schreibzugriffe erfordern Administratorrechte, private Kalenderlinks werden nicht über die Oberfläche oder Diagnosedaten ausgegeben.
+- Beide neuen Karten werden automatisch registriert. README und Einrichtungsdokumentation erweitert.
+
 # 0.3.0
 
 - GroupAlarm vollständig als Modul unter `custom_components/dlrg_duelmen/modules/groupalarm` aufgenommen: Organisationen, Alarmdetails, Rückmeldungen, Termine und Abfrageintervalle.

@@ -29,6 +29,7 @@ if TYPE_CHECKING:
 def separate_migration_setup(monkeypatch):
     monkeypatch.setattr("custom_components.dlrg_duelmen.async_cleanup_announcements", AsyncMock())
     monkeypatch.setattr("custom_components.dlrg_duelmen.async_setup_frontend", AsyncMock())
+    monkeypatch.setattr("custom_components.dlrg_duelmen.async_setup_workspace", AsyncMock())
 
 
 class _StubCoordinator:

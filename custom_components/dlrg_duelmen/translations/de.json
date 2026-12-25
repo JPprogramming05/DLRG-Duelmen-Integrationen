@@ -39,7 +39,9 @@
       "invalid_credentials": "Ungültiger Benutzername oder Passwort.",
       "no_external_url": "Keine externe URL konfiguriert.",
       "no_data": "Keine Daten erhalten, bitte überprüfe die Protokolle auf Details.",
-      "invalid_alarm_sources": "Mindestens eine gültige Alarmquelle und einen Namen auswählen."
+      "invalid_alarm_sources": "Mindestens eine gültige Alarmquelle und einen Namen auswählen.",
+      "invalid_statistics": "Quellen und Zuordnungen prüfen. Format je Zeile: Kategorie = Stichwort, Stichwort.",
+      "calendar_read_failed": "Kalender konnte nicht gelesen werden. Link, Berechtigung und Erreichbarkeit prüfen."
     },
     "step": {
       "reconfigure": {
@@ -104,7 +106,9 @@
           "legacy_display": "Bestehendes Display übernehmen",
           "groupalarm": "GroupAlarm",
           "divera": "DIVERA 24/7",
-          "alarmdisplay": "Alarmdisplay"
+          "alarmdisplay": "Alarmdisplay",
+          "statistics": "Alarmstatistik",
+          "jet": "Terminanzeige / JET"
         },
         "description": "Wähle die gewünschte Funktion aus."
       },
@@ -219,6 +223,46 @@
           "name": "Name",
           "sources": "Alarmquellen"
         }
+      },
+      "statistics": {
+        "title": "Alarmstatistik",
+        "description": "Dauerhafte Jahresarchive vom 01.01. bis 31.12. Verfügbare Altdaten werden übernommen; Vollständigkeit ist nicht garantiert. Stichwörter mit Komma oder Zeilenumbruch trennen. Zuordnung je Zeile: Kategorie = Stichwort, Stichwort.",
+        "data": {
+          "name": "Name",
+          "sources": "Alarmquellen",
+          "exclude_probes": "Probealarme ausschließen",
+          "probe_terms": "Probealarm-Stichwörter",
+          "category_rules": "Stichwort-Zuordnungen",
+          "show_panel": "Seitenleiste „DLRG Dülmen“ anzeigen"
+        }
+      },
+      "jet": {
+        "title": "Terminanzeige / JET",
+        "description": "Die Termine werden aus eurer bestehenden Planung gelesen.",
+        "menu_options": {
+          "jet_calendar": "Vorhandener HA-Kalender",
+          "jet_ical": "iCal-Kalenderlink"
+        }
+      },
+      "jet_calendar": {
+        "title": "Terminanzeige / JET",
+        "description": "Termine werden nur gelesen. Der Filter prüft den Titel auf die angegebenen Begriffe; leer zeigt alle Termine. Beim persönlichen ISC-iCal-Link sind nur die eigenen eingetragenen Dienste enthalten.",
+        "data": {
+          "name": "Name",
+          "calendar_entity": "Kalender",
+          "title_filter": "Titelfilter (leer = alle Termine)",
+          "show_panel": "Seitenleiste „DLRG Dülmen“ anzeigen"
+        }
+      },
+      "jet_ical": {
+        "title": "Terminanzeige / JET",
+        "description": "Termine werden nur gelesen. Der Filter prüft den Titel auf die angegebenen Begriffe; leer zeigt alle Termine. Beim persönlichen ISC-iCal-Link sind nur die eigenen eingetragenen Dienste enthalten.",
+        "data": {
+          "name": "Name",
+          "ics_url": "iCal-Kalenderlink",
+          "title_filter": "Titelfilter (leer = alle Termine)",
+          "show_panel": "Seitenleiste „DLRG Dülmen“ anzeigen"
+        }
       }
     }
   },
@@ -292,6 +336,35 @@
           "name": "Name",
           "sources": "Alarmquellen"
         }
+      },
+      "statistics_options": {
+        "title": "Alarmstatistik",
+        "description": "Dauerhafte Jahresarchive vom 01.01. bis 31.12. Verfügbare Altdaten werden übernommen; Vollständigkeit ist nicht garantiert. Stichwörter mit Komma oder Zeilenumbruch trennen. Zuordnung je Zeile: Kategorie = Stichwort, Stichwort.",
+        "data": {
+          "sources": "Alarmquellen",
+          "exclude_probes": "Probealarme ausschließen",
+          "probe_terms": "Probealarm-Stichwörter",
+          "category_rules": "Stichwort-Zuordnungen",
+          "show_panel": "Seitenleiste „DLRG Dülmen“ anzeigen"
+        }
+      },
+      "jet_calendar": {
+        "title": "Terminanzeige / JET",
+        "description": "Termine werden nur gelesen. Der Filter prüft den Titel auf die angegebenen Begriffe; leer zeigt alle Termine. Beim persönlichen ISC-iCal-Link sind nur die eigenen eingetragenen Dienste enthalten.",
+        "data": {
+          "calendar_entity": "Kalender",
+          "title_filter": "Titelfilter (leer = alle Termine)",
+          "show_panel": "Seitenleiste „DLRG Dülmen“ anzeigen"
+        }
+      },
+      "jet_ical": {
+        "title": "Terminanzeige / JET",
+        "description": "Termine werden nur gelesen. Der Filter prüft den Titel auf die angegebenen Begriffe; leer zeigt alle Termine. Beim persönlichen ISC-iCal-Link sind nur die eigenen eingetragenen Dienste enthalten.",
+        "data": {
+          "ics_url": "iCal-Kalenderlink",
+          "title_filter": "Titelfilter (leer = alle Termine)",
+          "show_panel": "Seitenleiste „DLRG Dülmen“ anzeigen"
+        }
       }
     },
     "abort": {
@@ -300,7 +373,9 @@
     "error": {
       "invalid_warning_settings": "Ort und Filter prüfen. Ungültige oder unvollständige Warnungsdaten wurden zurückgewiesen.",
       "cannot_connect": "Verbindung zur GroupAlarm API fehlgeschlagen",
-      "invalid_alarm_sources": "Mindestens eine gültige Alarmquelle und einen Namen auswählen."
+      "invalid_alarm_sources": "Mindestens eine gültige Alarmquelle und einen Namen auswählen.",
+      "invalid_statistics": "Quellen und Zuordnungen prüfen. Format je Zeile: Kategorie = Stichwort, Stichwort.",
+      "calendar_read_failed": "Kalender konnte nicht gelesen werden. Link, Berechtigung und Erreichbarkeit prüfen."
     }
   },
   "entity": {
@@ -365,6 +440,18 @@
       },
       "alarm_address": {
         "name": "Einsatzort"
+      },
+      "statistics_today": {
+        "name": "Alarmierungen heute"
+      },
+      "statistics_month": {
+        "name": "Alarmierungen im Monat"
+      },
+      "statistics_year": {
+        "name": "Alarmierungen im Jahr"
+      },
+      "next_appointment": {
+        "name": "Nächster Termin"
       }
     },
     "binary_sensor": {
