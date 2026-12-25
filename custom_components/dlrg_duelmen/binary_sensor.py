@@ -24,6 +24,16 @@ async def async_setup_entry(
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Set up Samsung MDC binary sensors."""
+    from .providers import async_setup_provider_platform
+
+    if await async_setup_provider_platform(_hass, entry, async_add_entities, "binary_sensor"):
+        return
+    if entry.data.get("module") == "alarmdisplay":
+        from .alarm_entity import AlarmBinarySensor
+
+        async_add_entities([AlarmBinarySensor(entry.runtime_data)])
+        return
+
     if entry.data.get("module") == "nina":
         async_add_entities([NinaWarningBinarySensor(entry.runtime_data)])
         return

@@ -25,6 +25,27 @@ async def async_setup_entry(
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Set up Samsung MDC text entities."""
+    from .providers import async_setup_provider_platform
+
+    if await async_setup_provider_platform(_hass, entry, async_add_entities, "sensor"):
+        return
+    if entry.data.get("module") == "alarmdisplay":
+        from .alarm_entity import AlarmSensor
+
+        async_add_entities(
+            [
+                AlarmSensor(entry.runtime_data, key)
+                for key in (
+                    "alarm_status",
+                    "alarm_count",
+                    "alarm_keyword",
+                    "alarm_message",
+                    "alarm_address",
+                )
+            ]
+        )
+        return
+
     if entry.data.get("module") == "nina":
         async_add_entities(
             [

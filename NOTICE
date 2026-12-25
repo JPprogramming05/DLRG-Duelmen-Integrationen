@@ -1,0 +1,17 @@
+Bundled third-party components
+
+GroupAlarm API integration, Copyright 2026 Lennox Matzerath (GamingonTour1).
+https://github.com/GamingonTour1/ha-groupalarm-api
+Source revision 27e125429014e816b5225eae57679b1a77b3b8f2.
+Adapted source: custom_components/dlrg_duelmen/modules/groupalarm/.
+
+DiveraControl, Copyright 2025 moehrem and contributors.
+https://github.com/moehrem/DiveraControl
+Source revision a62f8c583077abfe40d0f80f43adb2f0053d4b45 (2.2.0).
+Adapted source: custom_components/dlrg_duelmen/modules/divera/.
+
+Both modules are licensed under Apache License 2.0. Their original license
+texts are included in the respective module directories. Changes include
+shared-domain configuration, namespaced services and identities, shared alarm
+data, lifecycle fixes, diagnostics redaction and automation integration.
+The original project MIT license remains applicable to the other code.

@@ -1,3 +1,13 @@
+# 0.3.0
+
+- GroupAlarm vollständig als Modul unter `custom_components/dlrg_duelmen/modules/groupalarm` aufgenommen: Organisationen, Alarmdetails, Rückmeldungen, Termine und Abfrageintervalle.
+- DIVERA auf Basis von DiveraControl ergänzt: API-Key/Login, Einheiten und Nutzer, echte Alarmstichwörter, Alarmdetails, Kalender, Positionen, Verfügbarkeiten sowie Status- und Fahrzeugaktionen gemäß Kontoberechtigung.
+- Gemeinsames Alarmdisplay mit auswählbaren Quellen, nativen Sensoren und vier Geräteauslösern für Automationen.
+- Dashboard-Karte „DLRG Alarmdisplay“ mit visuellem Editor, Quellenauswahl über das Profil und Navigation zwischen offenen Alarmen.
+- Bekannte Alarme bleiben bei Quellenausfällen sichtbar; Verbindungsfehler werden nicht als Entwarnung behandelt. Kein Wiederholen vorhandener Alarme beim Start des gemeinsamen Profils.
+- Neue Karte wird wie die NINA-Karten automatisch als Dashboard-Ressource und Frontend-Modul geladen. Keine zusätzliche Seitenleiste.
+- Bestehende README-Struktur beibehalten, Funktionsliste und Beschreibungen ergänzt. Lizenzen und Quellen der übernommenen Module dokumentiert.
+
 # 0.2.4
 
 - NINA-Karten für den aktuellen geräte-/entitätsbasierten Karteneditor registriert. Die drei Varianten werden für den NINA-Warnsensor und zugehörige Sensoren desselben Geräts als Community-Vorschläge angeboten.

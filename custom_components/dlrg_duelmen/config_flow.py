@@ -20,6 +20,7 @@ from homeassistant.helpers import selector
 from pynina import ApiError
 from samsung_mdc.exceptions import MDCError, MDCTLSAuthFailed, MDCTLSRequired, NAKError
 
+from .alarm_flow import AlarmFlowMixin, AlarmOptionsFlow
 from .const import (
     CONF_DISPLAY_ID,
     CONF_PIN,
@@ -34,6 +35,10 @@ from .const import (
 )
 from .coordinator import SamsungMDCDevice
 from .migration import LEGACY_DOMAIN
+from .modules.divera.config_flow import DiveraFlowMixin
+from .modules.divera.options_flow import DiveraControlOptionsFlow
+from .modules.groupalarm.config_flow import GroupAlarmFlowMixin
+from .modules.groupalarm.options_flow import GroupAlarmOptionsFlow
 from .warnings import CATEGORIES, SEVERITIES, BBKClient, async_search_regions
 
 _LOGGER = logging.getLogger(__name__)
@@ -168,7 +173,9 @@ def _error_key(err: Exception) -> tuple[str, str]:
     return "base", "unknown"
 
 
-class SamsungFlipConfigFlow(ConfigFlow, domain=DOMAIN):
+class SamsungFlipConfigFlow(
+    AlarmFlowMixin, GroupAlarmFlowMixin, DiveraFlowMixin, ConfigFlow, domain=DOMAIN
+):
     """Configure a local Samsung MDC display."""
 
     VERSION = 1
@@ -178,7 +185,7 @@ class SamsungFlipConfigFlow(ConfigFlow, domain=DOMAIN):
         for entry in self._async_current_entries(include_ignore=False):
             if entry.entry_id == self.context.get("entry_id"):
                 continue
-            if entry.data.get("module") == "nina":
+            if entry.data.get("module") in {"nina", "groupalarm", "divera", "alarmdisplay"}:
                 continue
             current = _current_entry_values(entry)
             if all(
@@ -199,6 +206,9 @@ class SamsungFlipConfigFlow(ConfigFlow, domain=DOMAIN):
         menu = {
             "nina": "Amtliche Warnungen (NINA)" if german else "Official warnings (NINA)",
             "display": "Samsung Flip",
+            "groupalarm": "GroupAlarm",
+            "divera": "DIVERA 24/7",
+            "alarmdisplay": "Alarmdisplay",
         }
         if any(
             entry.data.get("module") != "announcements"
@@ -353,6 +363,11 @@ class SamsungFlipConfigFlow(ConfigFlow, domain=DOMAIN):
     async def async_step_reconfigure(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
+        current_entry = self.hass.config_entries.async_get_entry(self.context.get("entry_id", ""))
+        if current_entry and current_entry.data.get("module") == "groupalarm":
+            return await self.async_step_groupalarm_reauth_confirm()
+        if current_entry and current_entry.data.get("module") in {"divera", "alarmdisplay"}:
+            return self.async_abort(reason="use_options")
         entry = self.hass.config_entries.async_get_entry(self.context.get("entry_id", ""))
         if entry and entry.data.get("module") == "nina":
             self._warning_entry = entry
@@ -360,6 +375,11 @@ class SamsungFlipConfigFlow(ConfigFlow, domain=DOMAIN):
         return await self._async_edit(user_input, "reconfigure")
 
     async def async_step_reauth(self, entry_data: dict[str, Any]) -> ConfigFlowResult:
+        current_entry = self.hass.config_entries.async_get_entry(self.context.get("entry_id", ""))
+        if current_entry and current_entry.data.get("module") == "groupalarm":
+            return await self.async_step_groupalarm_reauth_confirm()
+        if current_entry and current_entry.data.get("module") in {"divera", "alarmdisplay"}:
+            return self.async_abort(reason="use_options")
         return await self.async_step_reauth_confirm()
 
     async def async_step_reauth_confirm(
@@ -412,6 +432,12 @@ class SamsungFlipConfigFlow(ConfigFlow, domain=DOMAIN):
     @staticmethod
     @callback
     def async_get_options_flow(config_entry: ConfigEntry) -> OptionsFlow:
+        if config_entry.data.get("module") == "groupalarm":
+            return GroupAlarmOptionsFlow()
+        if config_entry.data.get("module") == "divera":
+            return DiveraControlOptionsFlow(config_entry)
+        if config_entry.data.get("module") == "alarmdisplay":
+            return AlarmOptionsFlow()
         if config_entry.data.get("module") == "nina":
             return NinaOptionsFlow()
         return SamsungFlipOptionsFlow(config_entry)

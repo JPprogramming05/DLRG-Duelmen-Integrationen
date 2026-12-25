@@ -24,6 +24,11 @@ async def async_setup_entry(
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Set up Samsung MDC buttons."""
+    from .providers import async_setup_provider_platform
+
+    if await async_setup_provider_platform(_hass, entry, async_add_entities, "button"):
+        return
+
     if entry.data.get("module") == "nina":
         async_add_entities([NinaRefreshButton(entry.runtime_data)])
         return

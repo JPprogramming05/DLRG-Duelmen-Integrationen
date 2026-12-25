@@ -8,10 +8,14 @@ Derzeit eingepflegte Funktionen:
 
 - Samsung MSC Steuerung (Bspw. Samsung Flip Displays)
 - Nina Warn abfragen inkl. Orts- / Kreiskennung
+- GroupAlarm mit Alarmdetails, Rückmeldungen und Terminen
+- DIVERA 24/7 mit Alarmdetails, Status- und Fahrzeugfunktionen
+- Gemeinsames Alarmdisplay für GroupAlarm und DIVERA als Dashboard-Karte
+- Gemeinsame Alarm-Auslöser für Automationen
 
-**Hinweis:** Das ist ein Community-Projekt und keine offizielle Integration von Samsung, dem BBK oder Home Assistant. Die Nutzung erfolgt auf eigene Verantwortung. Die Ampel ist unsere vereinfachte Darstellung der Warnstufen, keine offizielle BBK-Anzeige. Bei einer Warnung gelten die Angaben und Handlungsempfehlungen der herausgebenden Stelle.
+**Hinweis:** Das ist ein Community-Projekt und keine offizielle Integration von Samsung, dem BBK, GroupAlarm, DIVERA oder Home Assistant. Die Nutzung erfolgt auf eigene Verantwortung. Die Ampel ist unsere vereinfachte Darstellung der Warnstufen, keine offizielle BBK-Anzeige. Bei einer Warnung gelten die Angaben und Handlungsempfehlungen der herausgebenden Stelle. Das Alarmdisplay ergänzt die reguläre Alarmierung und ersetzt sie nicht.
 
-Version **0.2.4** · Home Assistant **2026.11 oder neuer**
+Version **0.3.0** · Home Assistant **2026.11 oder neuer**
 
 ## Installation
 
@@ -24,6 +28,37 @@ Version **0.2.4** · Home Assistant **2026.11 oder neuer**
 4. Unter **Einstellungen → Geräte & Dienste → Integration hinzufügen → DLRG Dülmen Integration** die gewünschte Funktion auswählen.
 
 ## Funktionen
+
+### GroupAlarm
+
+Unter **GroupAlarm** einen Namen und den persönlichen API-Token eintragen, dann die gewünschten Organisationen auswählen. Pro Organisation gibt es den letzten Alarm mit Stichwort, Meldung, Adresse und weiteren Alarmdetails, einen Aktivstatus sowie Buttons für Zu- und Absage. Termine können bei der Einrichtung optional aktiviert werden.
+
+Die Anbindung übernimmt die Funktionen von [ha-groupalarm-api](https://github.com/GamingonTour1/ha-groupalarm-api). Dazu gehören Rückmeldungen mit Kommentar, die eigene Rückmeldung und der Termin-Kalender. Das normale Abfrageintervall beträgt **30 Sekunden**. Eine zusätzliche Abfrage nach neuen Alarmen läuft standardmäßig alle **3 Sekunden** und lässt sich über **Konfigurieren** ändern oder mit `0` abschalten. API-Limits und die Rechte des verwendeten Kontos gelten weiterhin.
+
+### DIVERA 24/7
+
+Unter **DIVERA 24/7** mit persönlichem API-Key oder den DIVERA-Zugangsdaten anmelden und bei mehreren Einheiten die passende auswählen. Gespeichert werden die benötigten API-Schlüssel, nicht das Login-Passwort. Weitere Nutzer derselben Einheit lassen sich durch erneutes Hinzufügen ergänzen.
+
+Grundlage ist [DiveraControl](https://github.com/moehrem/DiveraControl). Die Anbindung stellt Alarme mit echtem Stichwort aus dem DIVERA-Titel, Meldungstext, Einsatzort, offenen Alarmen und Alarmverlauf bereit. Kalender, Kartenpositionen, Verfügbarkeiten und Fahrzeugstatus bleiben erhalten. Statusauswahl und Aktionen hängen von den DIVERA-Berechtigungen ab. Die zusätzlichen Aktionen befinden sich unter `dlrg_duelmen.divera_*`; Rückmeldungen, Nachrichten oder Alarmänderungen werden nur durch eine ausdrücklich ausgelöste Aktion gesendet.
+
+Ohne offenen Alarm wird standardmäßig alle **60 Sekunden**, bei offenen Alarmen alle **30 Sekunden** abgefragt. Die Intervalle und API-Keys lassen sich über **Konfigurieren** ändern. Die Einrichtung über einen API-Key ist auch ohne gespeicherte Login-Daten möglich.
+
+### Gemeinsames Alarmdisplay
+
+1. GroupAlarm und/oder DIVERA wie oben einrichten.
+2. Erneut **Integration hinzufügen → DLRG Dülmen Integration → Alarmdisplay** öffnen.
+3. Dem Display einen Namen geben, etwa „Eingang“, und die gewünschten Alarmquellen auswählen.
+4. Im Dashboard **Bearbeiten → Karte hinzufügen → DLRG Alarmdisplay** wählen und den **Quellenstatus** dieses Profils auswählen.
+
+Die Karte zeigt Stichwort, Meldung, Einsatzort, Quelle und Alarmzeit. Bei mehreren offenen Alarmen kann man zwischen den Meldungen wechseln. Es wird keine zusätzliche Seitenleiste angelegt. Mehrere Display-Profile mit unterschiedlichen Quellen sind möglich.
+
+GroupAlarm und DIVERA liefern dieselben Felder für die Anzeige. Eine bloße Meldung „DIVERA“ wird dadurch durch das tatsächliche Stichwort ersetzt, sofern es in der Alarmierung enthalten ist. Derselbe DIVERA-Alarm für mehrere Nutzer derselben Einheit erscheint einmal. Ein GroupAlarm- und ein DIVERA-Alarm bleiben getrennte Meldungen, auch wenn sie ähnlich aussehen. Eine automatische Zusammenführung nach Uhrzeit könnte verschiedene Einsätze vermischen.
+
+Fällt eine Quelle aus, zeigt die Karte das an. Bereits bekannte offene Alarme bleiben während des laufenden Betriebs mit einem Hinweis auf möglicherweise veraltete Daten sichtbar. Eine nicht erreichbare Quelle gilt nicht als Entwarnung. Die Karte bezieht ihre Daten aus den Anbindungen und erzeugt keine eigenen externen API-Abfragen.
+
+Für Automationen gibt es am Alarmdisplay die Geräteauslöser **Neuer Alarm eingegangen**, **Alarmdaten geändert**, **Erster Alarm aktiv** und **Alle Alarme beendet**. Damit lässt sich beispielsweise das Display einschalten oder auf eine Einsatzansicht wechseln. Vorhandene Alarme werden beim Start des gemeinsamen Profils nicht erneut als neu gemeldet. Die Alarme lassen sich auch über die nativen Entitäten und das Ereignis `dlrg_duelmen_alarm` auswerten.
+
+Konfiguration, Ereignisfelder und Beispiele stehen in [Alarmdisplay und Alarmquellen](docs/ALARMDISPLAY.md).
 
 ### NINA-Warnungen
 
@@ -61,7 +96,7 @@ Maßgeblich ist die höchste Warnstufe aller Meldungen im **gewählten, gefilter
 Die Karten werden automatisch geladen. Falls die Kartenauswahl sie nach einem Neustart und Neuladen nicht anbietet, unter den Dashboard-Ressourcen dieses **JavaScript-Modul** ergänzen:
 
 ```text
-/dlrg_duelmen/nina/dlrg-nina-cards.js?v=0.2.4
+/dlrg_duelmen/nina/dlrg-nina-cards.js?v=0.3.0
 ```
 
 Für YAML-Dashboards ist beispielsweise diese Karte möglich:
@@ -85,4 +120,4 @@ Einschalten funktioniert nur, wenn die Netzwerksteuerung auch im Standby erreich
 
 Bitte ein [Issue im Repository](https://github.com/JPprogramming05/DLRG-Duelmen-Integrationen/issues) öffnen und die Integrationsversion, Home-Assistant-Version und den passenden Protokolleintrag angeben. Bei Displays hilft außerdem die genaue Modellbezeichnung. Zugangsdaten und personenbezogene Inhalte vorher entfernen.
 
-Die [Entwicklungshinweise](docs/ENTWICKLUNG.md) beschreiben Tests und technische Grundlagen. Die Display-Steuerung basiert auf [gethnet/ha-samsungtv-mdc](https://github.com/gethnet/ha-samsungtv-mdc); die ursprüngliche MIT-Lizenz bleibt erhalten.
+Die [Entwicklungshinweise](docs/ENTWICKLUNG.md) beschreiben Tests und technische Grundlagen. Die Display-Steuerung basiert auf [gethnet/ha-samsungtv-mdc](https://github.com/gethnet/ha-samsungtv-mdc); die ursprüngliche MIT-Lizenz bleibt erhalten. GroupAlarm und DIVERA werden mit ihren Apache-2.0-Lizenzen eingebunden. Die Herkunft und Anpassungen sind in [NOTICE](NOTICE) dokumentiert.

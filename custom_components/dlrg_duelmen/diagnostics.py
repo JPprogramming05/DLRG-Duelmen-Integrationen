@@ -12,7 +12,30 @@ async def async_get_config_entry_diagnostics(
     hass: HomeAssistant, entry: SamsungTVMDCConfigEntry
 ) -> dict:
     """Never include TLS PINs or identifying device addresses in diagnostics."""
-    if entry.data.get("module") == "nina":
+    module = entry.data.get("module")
+    if module in {"groupalarm", "divera", "alarmdisplay"}:
+        runtime = getattr(entry, "runtime_data", None)
+        if module == "alarmdisplay":
+            data = runtime.data or {}
+            return {
+                "module": module,
+                "status": data.get("status"),
+                "incident_count": len(data.get("incidents", [])),
+                "source_count": len(data.get("source_status", {})),
+            }
+        coordinators = (
+            list(runtime.values())
+            if module == "divera" and runtime
+            else [runtime]
+            if runtime
+            else []
+        )
+        return {
+            "module": module,
+            "coordinator_count": len(coordinators),
+            "availability": [c.last_update_success for c in coordinators],
+        }
+    if module == "nina":
         coordinator = entry.runtime_data
         return {
             "module": "nina",
