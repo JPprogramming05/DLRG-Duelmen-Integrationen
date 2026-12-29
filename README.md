@@ -18,7 +18,7 @@ Derzeit eingepflegte Funktionen:
 
 **Hinweis:** Das ist ein Community-Projekt und keine offizielle Integration von Samsung, dem BBK, GroupAlarm, DIVERA oder Home Assistant. Die Nutzung erfolgt auf eigene Verantwortung. Die Ampel ist unsere vereinfachte Darstellung der Warnstufen, keine offizielle BBK-Anzeige. Bei einer Warnung gelten die Angaben und Handlungsempfehlungen der herausgebenden Stelle. Das Alarmdisplay ergänzt die reguläre Alarmierung und ersetzt sie nicht.
 
-Version **0.4.0b1** · Home Assistant **2026.11 oder neuer**
+Version **0.4.0b2** · Home Assistant **2026.11 oder neuer**
 
 ## Beta 0.4
 
@@ -137,7 +137,7 @@ Maßgeblich ist die höchste Warnstufe aller Meldungen im **gewählten, gefilter
 Die Karten werden automatisch geladen. Falls die Kartenauswahl sie nach einem Neustart und Neuladen nicht anbietet, unter den Dashboard-Ressourcen dieses **JavaScript-Modul** ergänzen:
 
 ```text
-/dlrg_duelmen/nina/dlrg-nina-cards.js?v=0.4.0b1
+/dlrg_duelmen/nina/dlrg-nina-cards.js?v=0.4.0b2
 ```
 
 Für YAML-Dashboards ist beispielsweise diese Karte möglich:
@@ -154,6 +154,10 @@ Die anderen Kartentypen heißen `custom:dlrg-nina-ampel-horizontal` und `custom:
 Unter **Samsung Flip** IP-Adresse, MDC-ID und Port eintragen. Das Display muss zur Einrichtung eingeschaltet und MDC über TCP aktiviert sein. Standardport ist **1515**, die MDC-ID liegt zwischen **0 und 254**. Eine PIN wird nur für gesichertes MDC benötigt.
 
 Verfügbar sind Ein/Aus, Lautstärke, Stummschaltung, Eingang und Statusabfrage. Hintergrundbeleuchtung, Farbtemperatur und Laufschrift hängen vom Displaymodell ab und sind teilweise standardmäßig deaktiviert. Das Abfrageintervall lässt sich zwischen 15 und 900 Sekunden einstellen.
+
+Ab Beta 0.4.0b2 erkennt die Integration weitere MDC-Funktionen mit lesenden Befehlen. Schalte den Flip ein und warte mehrere Polling-Intervalle (bei 30 Sekunden normalerweise etwa zwei Minuten). Im Gerät erscheinen nur erfolgreich gelesene zusätzliche Funktionen: Bildwerte, Eingangsquelle, Bild-/Ton-/Energiesparmodus, Panelstunden, Temperatur, Hardwarestatus, Bildschirmgröße, Netzwerk-Standby, Quellenwechsel und gegebenenfalls Tastensperre und URL-Launcher-Einstellung. Tastensperre und URL-Launcher sind vorsorglich standardmäßig deaktiviert. Bestehende Entitätskennungen und bereits deaktivierte Entitäten bleiben erhalten. Ein erfolgreiches Lesen garantiert nicht, dass alle in der MDC-Spezifikation dokumentierten Optionen auf dem Modell schreibbar sind.
+
+Unter Diagnose gibt es die Anzahl der bestätigten Befehle und die Schaltfläche „MDC-Funktionen erneut erkennen“, etwa nach einem Firmwareupdate. Der Diagnoseexport enthält nur die Status der Befehle (keine URLs, Seriennummern oder PINs). Zeitüberschreitungen werden erneut versucht; abgelehnte/ungültige Werte werden nicht bei jedem Poll wiederholt.
 
 Einschalten funktioniert nur, wenn die Netzwerksteuerung auch im Standby erreichbar bleibt. Wake-on-LAN, Bildschirmübertragung und das Festlegen einer Browser-Startseite gehören nicht zum Funktionsumfang.
 

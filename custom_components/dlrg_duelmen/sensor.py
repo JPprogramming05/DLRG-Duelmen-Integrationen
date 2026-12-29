@@ -8,6 +8,7 @@ from homeassistant.components.sensor import SensorDeviceClass, SensorEntity
 
 from .const import PanelState
 from .entity import SamsungMDCEntity
+from .mdc_entities import MDCDiscoveryStatus, async_add_discovered, detected_sensors
 from .warning_entity import WarningEntity
 from .warnings import SEVERITIES
 
@@ -65,8 +66,10 @@ async def async_setup_entry(
     async_add_entities(
         [
             SamsungMDCPanelStateSensor(coordinator, device_id),
+            MDCDiscoveryStatus(entry.runtime_data),
         ]
     )
+    async_add_discovered(entry, async_add_entities, detected_sensors(entry.runtime_data))
 
 
 class SamsungMDCPanelStateSensor(SamsungMDCEntity, SensorEntity):

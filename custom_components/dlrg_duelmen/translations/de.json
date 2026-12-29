@@ -452,6 +452,30 @@
       },
       "next_appointment": {
         "name": "Nächster Termin"
+      },
+      "mdc_temperature": {
+        "name": "Interne Gerätetemperatur"
+      },
+      "mdc_panel_hours": {
+        "name": "Panel-Betriebsstunden"
+      },
+      "mdc_screen_size": {
+        "name": "Bildschirmgröße"
+      },
+      "mdc_hardware_status": {
+        "name": "Hardwarezustand"
+      },
+      "mdc_network_standby": {
+        "name": "Netzwerk im Standby"
+      },
+      "mdc_discovered": {
+        "name": "Bestätigte MDC-Befehle"
+      },
+      "mdc_model_name": {
+        "name": "Modellbezeichnung"
+      },
+      "mdc_software_version": {
+        "name": "Firmwareversion"
       }
     },
     "binary_sensor": {
@@ -483,6 +507,9 @@
       },
       "decline_alarm": {
         "name": "Alarm absagen"
+      },
+      "mdc_rescan": {
+        "name": "MDC-Funktionen erneut erkennen"
       }
     },
     "media_player": {
@@ -496,11 +523,20 @@
       },
       "color_temperature": {
         "name": "Farbtemperatur (100 K)"
+      },
+      "mdc_brightness": {
+        "name": "Helligkeit"
+      },
+      "mdc_contrast": {
+        "name": "Kontrast"
       }
     },
     "text": {
       "ticker_message": {
         "name": "Laufschrift"
+      },
+      "mdc_launcher_url": {
+        "name": "URL-Launcher-Adresse"
       }
     },
     "calendar": {
@@ -520,6 +556,28 @@
             }
           }
         }
+      }
+    },
+    "select": {
+      "mdc_input_source": {
+        "name": "Eingangsquelle"
+      },
+      "mdc_energy_saving": {
+        "name": "Energiesparmodus"
+      },
+      "mdc_picture_mode": {
+        "name": "Bildmodus"
+      },
+      "mdc_sound_mode": {
+        "name": "Tonmodus"
+      }
+    },
+    "switch": {
+      "mdc_auto_source_switch": {
+        "name": "Automatischer Quellenwechsel"
+      },
+      "mdc_panel_lock": {
+        "name": "Tastensperre"
       }
     }
   },

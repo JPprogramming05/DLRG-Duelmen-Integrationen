@@ -27,6 +27,8 @@ def fake_device():
     device.unsupported = set()
     device.async_status = AsyncMock(return_value=(1, 20, 0, 33))
     device.async_close = AsyncMock()
+    device.async_query_capability = AsyncMock(side_effect=NAKError(1))
+    device.async_set_capability = AsyncMock()
     for key in (
         "manual_lamp",
         "color_temperature",
@@ -58,8 +60,6 @@ async def test_platforms_load_and_unload(hass):
             "media_player",
             "sensor",
             "button",
-            "number",
-            "text",
             "binary_sensor",
         }
         assert (
@@ -68,7 +68,7 @@ async def test_platforms_load_and_unload(hass):
             ).state
             == "on"
         )
-        assert all(item.disabled for item in entities if item.domain in ("number", "text"))
+        assert not any(item.domain in ("number", "text") for item in entities)
         assert await hass.config_entries.async_unload(entry.entry_id)
         device.async_close.assert_awaited_once()
         assert not hass.services.has_service(DOMAIN, "set_ticker")
@@ -157,6 +157,7 @@ async def test_diagnostics_redact_pin_and_address(hass):
     entry.runtime_data = MagicMock()
     entry.runtime_data.coordinator.last_update_success = True
     entry.runtime_data.device.unsupported = {"ticker"}
+    entry.runtime_data.coordinator.capability_status = {"ticker": "rejected"}
     result = await async_get_config_entry_diagnostics(hass, entry)
     assert result["data"]["pin"] == "**REDACTED**"
     assert result["data"]["host"] == "**REDACTED**"

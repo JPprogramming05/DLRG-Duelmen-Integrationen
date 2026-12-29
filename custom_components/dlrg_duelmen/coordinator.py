@@ -30,6 +30,7 @@ from .const import (
     DOMAIN,
     PanelState,
 )
+from .mdc_capabilities import LEGACY_COMMANDS, PROBE_COMMANDS, WRITABLE, CapabilityScanner
 
 UNKNOWN_VOLUME = 255
 
@@ -135,6 +136,18 @@ class SamsungMDCDevice:
                 values.append(None)
         return (power[0], *values)
 
+    async def async_query_capability(self, command: str) -> Any:
+        """Allow only explicitly enumerated GET commands."""
+        if command not in PROBE_COMMANDS:
+            raise ValueError("Not a capability query")
+        return await self._call(command)
+
+    async def async_set_capability(self, command: str, value: Any) -> None:
+        """Write only in response to an explicit entity action."""
+        if command not in WRITABLE:
+            raise HomeAssistantError("This MDC capability is read-only")
+        await self._call(command, [value])
+
     async def async_manual_lamp(self) -> tuple[int]:
         """Fetch manual lamp level."""
         return await self._call("manual_lamp")
@@ -237,6 +250,9 @@ class SamsungMDCDataUpdateCoordinator(DataUpdateCoordinator[SamsungMDCState]):
         self._last_status_success = False
         self._request_timeout = 20
         self._metadata: dict[str, Any] = {}
+        self.capabilities = CapabilityScanner()
+        self.legacy_states = dict.fromkeys(LEGACY_COMMANDS, "pending")
+        self._legacy_cursor = 0
         super().__init__(
             hass,
             logger=logging.getLogger(__name__),
@@ -284,32 +300,69 @@ class SamsungMDCDataUpdateCoordinator(DataUpdateCoordinator[SamsungMDCState]):
         )
         if power != commands.POWER.POWER_STATE.ON:
             return state
+        if previous is not None and (
+            previous.input_source != state.input_source or previous.power != state.power
+        ):
+            self.capabilities.reset_failures()
+            for command, status in self.legacy_states.items():
+                if status in {"invalid", "rejected"}:
+                    self.legacy_states[command] = "pending"
+                    self.device.unsupported.discard(command)
         # Optional signage commands must not prevent a Flip from loading.
         try:
             async with asyncio.timeout(self._request_timeout):
-                for command, field in (
-                    ("manual_lamp", "manual_lamp"),
-                    ("color_temperature", "color_temperature_hk"),
-                    ("ticker", "ticker"),
-                    ("device_name", "device_name"),
-                    ("serial_number", "serial_number"),
-                    ("model_name", "model_name"),
-                    ("software_version", "software_version"),
-                ):
-                    if command in self.device.unsupported or command in self._metadata:
+                legacy_fields = {
+                    "color_temperature": "color_temperature_hk",
+                }
+                for _ in LEGACY_COMMANDS:
+                    command = LEGACY_COMMANDS[self._legacy_cursor]
+                    self._legacy_cursor = (self._legacy_cursor + 1) % len(LEGACY_COMMANDS)
+                    field = legacy_fields.get(command, command)
+                    if (
+                        command in self.device.unsupported
+                        or command in self._metadata
+                        or self.legacy_states.get(command) == "invalid"
+                    ):
                         continue
                     try:
                         value = await getattr(self.device, f"async_{command}")()
                     except NAKError:
                         self.device.unsupported.add(command)
+                        self.legacy_states[command] = "rejected"
+                        continue
+                    except (MDCTLSAuthFailed, MDCTLSRequired):
+                        raise
+                    except (ValueError, TypeError, IndexError):
+                        self.legacy_states[command] = "invalid"
                         continue
                     except (MDCError, OSError, TimeoutError):
+                        self.legacy_states[command] = "read_error"
                         # Stop this optional batch on network trouble; do not
                         # classify a timeout as a permanently unsupported feature.
                         break
                     value = value if command == "ticker" else _first_value(value)
-                    if command == "ticker" and len(value) != 14:
+                    if command == "ticker" and (
+                        not isinstance(value, (tuple, list))
+                        or len(value) != 14
+                        or any(getattr(item, "name", "") == "NONE" for item in value[3:5])
+                    ):
+                        self.legacy_states[command] = "invalid"
                         continue
+                    if command in ("manual_lamp", "color_temperature"):
+                        low, high = (0, 100) if command == "manual_lamp" else (28, 168)
+                        if not isinstance(value, int) or not low <= value <= high:
+                            self.legacy_states[command] = "invalid"
+                            continue
+                    if command in (
+                        "device_name",
+                        "serial_number",
+                        "model_name",
+                        "software_version",
+                    ):
+                        if not isinstance(value, str) or not value.strip():
+                            self.legacy_states[command] = "invalid"
+                            continue
+                    self.legacy_states[command] = "supported"
                     setattr(state, field, value)
                     if field in ("device_name", "serial_number", "model_name", "software_version"):
                         self._metadata[field] = value
@@ -317,7 +370,36 @@ class SamsungMDCDataUpdateCoordinator(DataUpdateCoordinator[SamsungMDCState]):
             self.logger.debug("Optional MDC query budget exceeded")
         except (MDCTLSAuthFailed, MDCTLSRequired) as err:
             raise ConfigEntryAuthFailed("MDC authentication failed") from err
+        await self.capabilities.scan(self.device.async_query_capability)
         return state
+
+    @property
+    def capability_status(self) -> dict[str, str]:
+        """Diagnostic statuses only; no URLs, device names, serials or PINs."""
+        return {**self.legacy_states, **self.capabilities.states}
+
+    async def async_rescan_capabilities(self) -> None:
+        """Retry all unanswered legacy and extended capability queries."""
+        self.capabilities.reset_failures()
+        self.device.unsupported.difference_update(LEGACY_COMMANDS)
+        self._metadata.clear()
+        for command, status in self.legacy_states.items():
+            if status != "supported":
+                self.legacy_states[command] = "pending"
+        await self.async_request_refresh()
+
+    async def async_set_capability(self, command: str, value: Any) -> None:
+        """Act only on a discovered control and refresh the actual readback."""
+        if (
+            self.data is None
+            or not self.last_update_success
+            or self.data.power != commands.POWER.POWER_STATE.ON
+            or self.capabilities.states.get(command) != "supported"
+        ):
+            raise HomeAssistantError("This display capability is currently unavailable")
+        await self.device.async_set_capability(command, value)
+        self.capabilities.prioritize(command)
+        await self.async_request_refresh()
 
     def mark_power_on_pending(self, duration_seconds: int = 45) -> None:
         """Mark that a power-on command was sent and wait for confirmation."""

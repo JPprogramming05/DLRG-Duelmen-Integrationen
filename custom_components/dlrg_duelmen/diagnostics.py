@@ -58,4 +58,5 @@ async def async_get_config_entry_diagnostics(
         "options": async_redact_data(dict(entry.options), {"host", "pin"}),
         "available": runtime.coordinator.last_update_success,
         "unsupported_queries": sorted(runtime.device.unsupported),
+        "mdc_capabilities": runtime.coordinator.capability_status,
     }

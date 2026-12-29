@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING
 from homeassistant.components.number import NumberEntity, NumberMode
 
 from .entity import SamsungMDCEntity
+from .mdc_entities import MDCNumber, async_add_discovered, confirmed, legacy_confirmed
 
 if TYPE_CHECKING:
     from homeassistant.core import HomeAssistant
@@ -22,21 +23,36 @@ async def async_setup_entry(
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Set up Samsung MDC numbers."""
-    coordinator = entry.runtime_data.coordinator
-    device_id = entry.runtime_data.device_id
-    async_add_entities(
-        [
-            SamsungMDCManualLampNumber(coordinator, device_id, entry.runtime_data.device),
-            SamsungMDCColorTemperatureNumber(coordinator, device_id, entry.runtime_data.device),
-        ]
-    )
+    runtime = entry.runtime_data
+    factories = {
+        "manual_lamp": (
+            lambda: legacy_confirmed(runtime, "manual_lamp"),
+            lambda: SamsungMDCManualLampNumber(
+                runtime.coordinator, runtime.device_id, runtime.device
+            ),
+        ),
+        "color_temperature": (
+            lambda: legacy_confirmed(runtime, "color_temperature"),
+            lambda: SamsungMDCColorTemperatureNumber(
+                runtime.coordinator, runtime.device_id, runtime.device
+            ),
+        ),
+        "brightness": (
+            lambda: confirmed(runtime, "brightness"),
+            lambda: MDCNumber(runtime, "brightness"),
+        ),
+        "contrast": (
+            lambda: confirmed(runtime, "contrast"),
+            lambda: MDCNumber(runtime, "contrast"),
+        ),
+    }
+    async_add_discovered(entry, async_add_entities, factories)
 
 
 class _MDCBaseNumber(SamsungMDCEntity, NumberEntity):
     """Base number entity."""
 
     _attr_mode = NumberMode.BOX
-    _attr_entity_registry_enabled_default = False
 
     async def async_update(self) -> None:
         """Handle manual refresh."""
@@ -49,7 +65,7 @@ class SamsungMDCManualLampNumber(_MDCBaseNumber):
     _attr_translation_key = "manual_lamp"
     _attr_icon = "mdi:brightness-6"
     _attr_mode = NumberMode.BOX
-    _attr_native_min_value = 1
+    _attr_native_min_value = 0
     _attr_native_max_value = 100
     _attr_native_step = 1
 
@@ -66,7 +82,12 @@ class SamsungMDCManualLampNumber(_MDCBaseNumber):
 
     @property
     def available(self) -> bool:
-        return super().available and self.coordinator.data.manual_lamp is not None
+        return (
+            super().available
+            and self.coordinator.panel_state.value == "on"
+            and self.coordinator.legacy_states["manual_lamp"] == "supported"
+            and self.coordinator.data.manual_lamp is not None
+        )
 
     @property
     def native_value(self) -> float | None:
@@ -102,7 +123,12 @@ class SamsungMDCColorTemperatureNumber(_MDCBaseNumber):
 
     @property
     def available(self) -> bool:
-        return super().available and self.coordinator.data.color_temperature_hk is not None
+        return (
+            super().available
+            and self.coordinator.panel_state.value == "on"
+            and self.coordinator.legacy_states["color_temperature"] == "supported"
+            and self.coordinator.data.color_temperature_hk is not None
+        )
 
     @property
     def native_value(self) -> float | None:

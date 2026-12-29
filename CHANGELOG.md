@@ -1,3 +1,10 @@
+# 0.4.0b2
+
+- Samsung MDC: Modell- und eingangsabhängige GET-Erkennung mit begrenzten Abfrageblöcken, auch bei Displays, die beim Start ausgeschaltet sind.
+- Neue Entitäten nach erfolgreichem Lesen: Temperatur, Hardwarezustand, Betriebsstunden, Bildschirmgröße, Netzwerk-Standby, Helligkeit, Kontrast, Quelle, Bild-/Ton-/Energiesparmodus, Quellenwechsel, Tastensperre und URL-Launcher-Adresse.
+- Diagnosesensor und Knopf zum Wiederholen der Erkennung. Diagnoseexport unterscheidet bestätigte, abgelehnte, ungültige und nicht beantwortete Befehle; keine abgefragten URLs oder Seriennummern im Export.
+- Die Abfrage verändert keine Displayeinstellungen. Schreibbefehle nur bei ausdrücklich betätigten Kontrollen; einzelne Quell- und Modusoptionen können vom Modell abgelehnt werden.
+
 # 0.4.0b1
 
 Beta 0.4: TypeScript/Lit-Seitenleiste und optionaler Rust-Dienst für gemeinsame Alarme, Jahresstatistik und CSV. Python-Fallback bei Ausfall, unveränderte Konfigurationseinträge und v1-Archive. Anbieter- und Geräteanbindungen bleiben zunächst in Python. Installation und Rückwechsel siehe BETA_0.4.md.

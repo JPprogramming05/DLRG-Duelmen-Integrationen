@@ -10,6 +10,7 @@ from homeassistant.exceptions import HomeAssistantError
 from samsung_mdc.exceptions import MDCError, MDCTLSAuthFailed, MDCTLSRequired
 
 from .entity import SamsungMDCEntity
+from .mdc_entities import MDCLauncherURL, async_add_discovered, confirmed, legacy_confirmed
 
 if TYPE_CHECKING:
     from homeassistant.core import HomeAssistant
@@ -27,8 +28,21 @@ async def async_setup_entry(
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     runtime = entry.runtime_data
-    async_add_entities(
-        [SamsungMDCTickerMessageText(runtime.coordinator, runtime.device_id, runtime.device)]
+    async_add_discovered(
+        entry,
+        async_add_entities,
+        {
+            "ticker": (
+                lambda: legacy_confirmed(runtime, "ticker"),
+                lambda: SamsungMDCTickerMessageText(
+                    runtime.coordinator, runtime.device_id, runtime.device
+                ),
+            ),
+            "launcher_url": (
+                lambda: confirmed(runtime, "launcher_url_address"),
+                lambda: MDCLauncherURL(runtime),
+            ),
+        },
     )
 
 
@@ -36,7 +50,6 @@ class SamsungMDCTickerMessageText(SamsungMDCEntity, TextEntity):
     """Text entity to update ticker message."""
 
     _attr_translation_key = "ticker_message"
-    _attr_entity_registry_enabled_default = False
     _attr_min_length = 0
     _attr_max_length = 300
 
@@ -53,7 +66,12 @@ class SamsungMDCTickerMessageText(SamsungMDCEntity, TextEntity):
 
     @property
     def available(self) -> bool:
-        return super().available and len(self.coordinator.data.ticker) == TICKER_FIELD_COUNT
+        return (
+            super().available
+            and self.coordinator.panel_state.value == "on"
+            and self.coordinator.legacy_states["ticker"] == "supported"
+            and len(self.coordinator.data.ticker) == TICKER_FIELD_COUNT
+        )
 
     @property
     def native_value(self) -> str | None:

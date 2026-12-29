@@ -42,3 +42,15 @@ amd64 und arm64. Er wurde nicht auf GitHub ausgeführt oder veröffentlicht.
 Ein Rückwechsel durch Neuinstallation von 0.3.2 auf eurer laufenden HA-Installation
 wurde nicht durchgeführt. Deshalb vor der Installation ein vollständiges HA-Backup
 erstellen. Das Rückkehrpaket ersetzt Programmdateien, kein Backup eurer Laufzeitdaten.
+
+## MDC-Erweiterung 0.4.0b2
+
+Lokaler Prüfungslauf mit CPython 3.13 und dem bisherigen HA-Teststand:
+179 Tests bestanden, drei Transporttests des unveränderten Rust-Dienstes wurden
+lokal mangels gebauter Rust-Binärdatei nicht ausgeführt. Ruff-Prüfung und
+-Formatprüfung bestanden. Die neue Testgruppe deckt GET-Abfrageform, die Trennung
+von Ablehnung und Timeout, Rückgabewertprüfung, spätere Entitätserstellung bei
+Standby-Start, explizite Schreibaktionen und Wiedererkennung ohne SET-Befehle ab.
+Der Rust-Dienst bleibt auf 0.4.0b1; die GitHub-CI führt weiterhin sämtliche Tests
+einschließlich der Rust- und Container-Prüfungen aus. Echte Flip-Modelle in der
+Wache konnten nicht getestet werden.

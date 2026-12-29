@@ -33,7 +33,12 @@ async def async_setup_entry(
         async_add_entities([NinaRefreshButton(entry.runtime_data)])
         return
     coordinator = entry.runtime_data.coordinator
-    async_add_entities([SamsungMDCRefreshButton(coordinator, entry.runtime_data.device_id)])
+    async_add_entities(
+        [
+            SamsungMDCRefreshButton(coordinator, entry.runtime_data.device_id),
+            MDCRescanButton(entry.runtime_data),
+        ]
+    )
 
 
 class SamsungMDCRefreshButton(SamsungMDCEntity, ButtonEntity):
@@ -60,3 +65,18 @@ class NinaRefreshButton(WarningEntity, ButtonEntity):
 
     async def async_press(self):
         await self.coordinator.async_request_refresh()
+
+
+class MDCRescanButton(SamsungMDCEntity, ButtonEntity):
+    """Retry capability discovery without sending any SET command."""
+
+    _attr_translation_key = "mdc_rescan"
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+    _attr_icon = "mdi:feature-search-outline"
+
+    def __init__(self, runtime) -> None:
+        super().__init__(runtime.coordinator, runtime.device_id)
+        self._attr_unique_id = f"{runtime.device_id}-mdc-rescan"
+
+    async def async_press(self) -> None:
+        await self.coordinator.async_rescan_capabilities()

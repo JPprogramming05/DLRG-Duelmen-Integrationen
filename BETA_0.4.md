@@ -1,6 +1,6 @@
 # Beta 0.4 installieren und zurückwechseln
 
-Versionskennung: **0.4.0b1**. Grundlage ist der vorhandene Stand **0.3.2**.
+Versionskennung: **0.4.0b2**. Grundlage ist der vorhandene Stand **0.3.2**.
 Diese Beta wurde mit simulierten Anbieterdaten und einem echten lokalen Rust-Prozess getestet.
 Der Betrieb auf eurem HA-Rechner und an euren Displays muss noch erprobt werden.
 
@@ -89,6 +89,12 @@ Die App braucht weder den HA-Konfigurationsordner noch Supervisor- oder
 Home-Assistant-API-Rechte. Kein Host-Port muss veröffentlicht werden. Der verwendete
 HTTP-Bearer-Schlüssel ist für das interne App-Netz vorgesehen. Für einen Dienst auf
 einem anderen Rechner HTTPS über einen Reverse-Proxy verwenden.
+
+## Samsung MDC: Displayfunktionen erkennen (0.4.0b2)
+
+Der Rust-Dienst wurde hierfür nicht geändert; seine App-Version bleibt 0.4.0b1.
+
+Den Flip einschalten und mehrere Abfrageintervalle abwarten. Die Integration liest zusätzliche Befehle gestaffelt aus, ohne die Einstellungen zu ändern. Neue Entitäten werden erst bei einer gültigen Antwort angelegt. Unter Diagnose zeigen „Bestätigte MDC-Befehle“ und der Diagnoseexport die unterstützten, abgelehnten und noch ungeklärten Befehle. Mit „MDC-Funktionen erneut erkennen“ können frühere Fehler erneut geprüft werden. Der URL-Launcher ändert nur eine eventuell unterstützte URL-Einstellung, öffnet keine Webseite und garantiert keinen Dashboard-Start. Tastensperre und URL-Launcher sind standardmäßig deaktiviert.
 
 ## 3. Prüfen
 
