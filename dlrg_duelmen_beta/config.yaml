@@ -1,0 +1,23 @@
+name: DLRG Dülmen Beta 0.4
+version: 0.4.0b1
+slug: dlrg_duelmen_beta
+description: Rust-Dienst für gemeinsame Alarme und Statistik der DLRG-Dülmen-Integration
+arch:
+  - aarch64
+  - amd64
+startup: services
+boot: auto
+init: false
+stage: experimental
+homeassistant: 2026.11.0
+watchdog: http://[HOST]:8099/health
+options:
+  token: ""
+schema:
+  token: password
+# Nur für einen Dienst außerhalb des internen App-Netzes manuell freigeben.
+ports:
+  8099/tcp: null
+ports_description:
+  8099/tcp: Optionale HTTP-Schnittstelle; im internen App-Netz nicht freigeben
+backup: hot

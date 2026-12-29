@@ -1,0 +1,44 @@
+# Prüfstand Beta 0.4 (0.4.0b1)
+
+Stand: 26.12.2026. Grundlage: vorhandener Workspace-Stand 0.3.2.
+
+| Prüfung | Ergebnis |
+| --- | --- |
+| Python / Home-Assistant-Testsystem | 176 Tests bestanden |
+| Browserkomponenten / jsdom | 46 Tests bestanden |
+| Rust-Kern | 5 Tests bestanden |
+| TypeScript | Typprüfung und gebündelter Browser-Build bestanden |
+| Rust | Lokaler Linux-Build (Rust 1.97.0) und Clippy ohne Warnungen bestanden |
+| Python | Ruff-Prüfung und Formatprüfung bestanden |
+| App-Startskript | Shell-Syntaxprüfung bestanden |
+
+Die Transporttests starten den tatsächlich gebauten Rust-Dienst. Geprüft wurden
+Token- und Protokollprüfung, Alarmbeginn und Änderungen, Umschalten zwischen Rust
+und Python, echter Dienstausfall, Wiederaufnahme nach einem Fehler, unterdrückte
+Wiederholversuche, Quellenfehler ohne falsche Entwarnung sowie fehlende doppelte
+Alarmereignisse beim Wechsel. Jahresgrenzen in Europe/Berlin, Probealarmfilter,
+Archivfortschreibung und CSV wurden zwischen Rust und Python verglichen.
+
+Nichtadministratoren dürfen den Verarbeitungsweg nicht umstellen. Statusantworten
+geben weder den gespeicherten Schlüssel noch nichtadministrativen Nutzern die
+Dienstadresse zurück. Fehlerprotokolle enthalten keine Transport-Schlüssel.
+
+Konfigurationsabläufe einschließlich Versionsnummern, Anbieteranbindungen,
+Übersetzungen, MDC-Treiber, Migration und Entitätskennungen wurden mit dem
+Ausgangsstand auf unveränderte Dateien verglichen. Das Statistikarchiv bleibt
+im bisherigen HA-Store-v1-Format. Das Rückkehrpaket enthält den Ausgangscode
+bytegleich, ohne Versions- oder Datenmigration.
+
+Die HA-Tests verwenden weiterhin den bereits vorhandenen Teststand Home Assistant
+2026.2.3 / Python 3.13 mit den dokumentierten Test-Overrides. Die unterstützte
+Produktversion beginnt unverändert mit HA 2026.11. Ein Test gegen den tatsächlichen
+HA-Stand der Wache, echte Anbieterzugänge und Samsung-Displays fand nicht statt.
+
+Ein Docker-Daemon war in der Arbeitsumgebung nicht verfügbar. Der App-Container
+wurde hier nicht gebaut oder unter Supervisor gestartet; aarch64 wurde hier nicht
+kompiliert. Der vorbereitete GitHub-Workflow enthält diese Container-Builds für
+amd64 und arm64. Er wurde nicht auf GitHub ausgeführt oder veröffentlicht.
+
+Ein Rückwechsel durch Neuinstallation von 0.3.2 auf eurer laufenden HA-Installation
+wurde nicht durchgeführt. Deshalb vor der Installation ein vollständiges HA-Backup
+erstellen. Das Rückkehrpaket ersetzt Programmdateien, kein Backup eurer Laufzeitdaten.

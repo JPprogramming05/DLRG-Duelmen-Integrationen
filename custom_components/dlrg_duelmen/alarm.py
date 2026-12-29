@@ -9,6 +9,7 @@ from homeassistant.core import callback
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 
+from .beta_backend import engine, evaluate
 from .const import DOMAIN
 from .modules.groupalarm.utils import is_alarm_active
 
@@ -197,6 +198,22 @@ class AlarmCoordinator(DataUpdateCoordinator):
                 for alarm in self._cache.get(source_id, [])
             )
         self._subscribe(all_coordinators)
+        rust = await evaluate(
+            self.hass,
+            "alarms",
+            {
+                "incidents": new_incidents,
+                "source_status": sources,
+                "previous": (self.data or {}).get("incidents", []),
+                "unprimed": sorted(unprimed),
+                "started": self._started,
+            },
+        )
+        if rust is not None:
+            for event in rust["events"]:
+                self._fire(event["type"], event["incident"])
+            self._started = True
+            return {**rust["data"], "backend_engine": "rust"}
         incidents = sorted(
             new_incidents,
             key=lambda a: (alarm_timestamp(a.get("started_at")), a["id"]),
@@ -214,6 +231,7 @@ class AlarmCoordinator(DataUpdateCoordinator):
             "all_available": all_available,
             "status": status,
             "alarm_display": True,
+            "backend_engine": engine(self.hass),
         }
         if self._started:
             previous = {alarm["id"]: alarm for alarm in (self.data or {}).get("incidents", [])}

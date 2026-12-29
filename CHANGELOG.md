@@ -1,3 +1,7 @@
+# 0.4.0b1
+
+Beta 0.4: TypeScript/Lit-Seitenleiste und optionaler Rust-Dienst für gemeinsame Alarme, Jahresstatistik und CSV. Python-Fallback bei Ausfall, unveränderte Konfigurationseinträge und v1-Archive. Anbieter- und Geräteanbindungen bleiben zunächst in Python. Installation und Rückwechsel siehe BETA_0.4.md.
+
 # 0.3.2
 
 - Einstellungsdialog des Alarmdisplays repariert: Der Fehler „Handler AlarmOptionsFlow doesn't support step alarmdisplay“ beim Öffnen entfällt.

@@ -21,6 +21,7 @@ from samsung_mdc.exceptions import MDCError, MDCTLSAuthFailed, MDCTLSRequired
 
 from .alarm import AlarmCoordinator
 from .appointments import AppointmentCoordinator
+from .beta_backend import async_setup_beta_backend
 from .const import (
     CONF_DISPLAY_ID,
     CONF_PIN,
@@ -82,6 +83,7 @@ def _entry_value(entry: ConfigEntry, key: str, default: Any) -> Any:
 
 async def async_setup(hass: HomeAssistant, _config: ConfigType) -> bool:
     """Set up the Samsung MDC integration."""
+    await async_setup_beta_backend(hass)
     _async_register_services(hass)
     for provider in sorted(PROVIDERS):
         await provider_module(provider).async_setup(hass, _config)

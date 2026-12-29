@@ -143,7 +143,7 @@ async def websocket_profiles(hass, connection, msg):
 async def websocket_report(hass, connection, msg):
     try:
         runtime = _runtime(hass, connection, msg["entity_id"], "statistics")
-        result = runtime.report(msg["year"])
+        result = await runtime.async_report(msg["year"])
     except ValueError:
         connection.send_error(
             msg["id"], "not_found", "Statistik nicht verfügbar oder keine Berechtigung"
@@ -163,7 +163,7 @@ async def websocket_report(hass, connection, msg):
 async def websocket_export(hass, connection, msg):
     try:
         runtime = _runtime(hass, connection, msg["entity_id"], "statistics")
-        content = runtime.export_csv(msg["year"])
+        content = await runtime.async_export_csv(msg["year"])
     except ValueError:
         connection.send_error(
             msg["id"], "not_found", "Statistik nicht verfügbar oder keine Berechtigung"

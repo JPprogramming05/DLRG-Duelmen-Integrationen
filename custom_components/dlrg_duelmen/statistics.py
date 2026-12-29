@@ -13,6 +13,7 @@ from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
 from .alarm import AlarmCoordinator, alarm_timestamp
+from .beta_backend import engine, evaluate
 
 DEFAULT_PROBE_TERMS = "Probe\nProbealarm\nProbealarme\nFunkprobe\nTestalarm"
 DEFAULT_CATEGORY_RULES = "Wasserrettung = Wasserrettung, Taucheinsatz\nTechnische Hilfe = TH, Technische Hilfe\nÜbung = Übung, Uebung, Probe, Probealarm, Funkprobe, Testalarm"
@@ -181,6 +182,7 @@ class StatisticsCoordinator(AlarmCoordinator):
         coordinators = []
         self.source_status = {}
         self._selected_keys = set()
+        items = []
         for entry_id in self.source_ids:
             source = self.hass.config_entries.async_get_entry(entry_id)
             active = source_runtime(self.hass, source) if source else []
@@ -197,16 +199,54 @@ class StatisticsCoordinator(AlarmCoordinator):
             self._selected_keys.update(self.archive["bindings"].get(entry_id, []))
             for coordinator in active:
                 if coordinator.last_update_success:
-                    for alarm in historical_alarms(source, coordinator):
-                        changed = self._ingest(alarm) or changed
+                    items.extend(historical_alarms(source, coordinator))
         self._subscribe(coordinators)
+        now = dt_util.now(ZoneInfo(self.hass.config.time_zone))
+        rust = await evaluate(
+            self.hass, "statistics", {**self._backend_payload(now.year), "items": items}
+        )
+        if rust is not None:
+            self.archive = rust["archive"]
+            self._invalid_ids = set(rust["invalid_ids"])
+            changed = changed or rust["changed"]
+        else:
+            for item in items:
+                changed = self._ingest(item) or changed
         # Save before publishing new counts. No delayed save that can lose a last alarm.
         if changed:
             self._dirty = True
             await self.store.async_save(self.archive)
             self._dirty = False
-        now = dt_util.now(ZoneInfo(self.hass.config.time_zone))
-        return self.report(now.year)
+        result = rust["report"] if rust is not None else self.report(now.year)
+        return {**result, "backend_engine": engine(self.hass)}
+
+    def _backend_payload(self, year):
+        if not 1970 <= year <= 9999:
+            raise ValueError("Invalid year")
+        return {
+            "archive": self.archive,
+            "selected_keys": sorted(self._selected_keys),
+            "probe_terms": self.probe_terms,
+            "rules": self.rules,
+            "exclude_probes": self.settings.get("exclude_probes", True),
+            "year": year,
+            "now": dt_util.utcnow().isoformat(),
+            "zone": self.hass.config.time_zone,
+            "entry_id": self.entry.entry_id,
+            "source_status": self.source_status,
+            "invalid_ids": sorted(self._invalid_ids),
+        }
+
+    async def async_report(self, year):
+        rust = await evaluate(self.hass, "report", self._backend_payload(year))
+        return {
+            **(rust["report"] if rust is not None else self.report(year)),
+            "backend_engine": engine(self.hass),
+        }
+
+    async def async_export_csv(self, year):
+        rust = await evaluate(self.hass, "export", self._backend_payload(year))
+        return rust["content"] if rust is not None else self.export_csv(year)
 
     def _records(self, year=None, include_probes=False):
         zone = ZoneInfo(self.hass.config.time_zone)

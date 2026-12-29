@@ -1,10 +1,19 @@
 {
-  "name": "dlrg-duelmen-integration-tests",
+  "name": "dlrg-duelmen-beta",
   "private": true,
   "scripts": {
-    "test": "node --test tests/*.test.cjs"
+    "test": "node --test tests/*.test.cjs",
+    "check": "tsc -p frontend/tsconfig.json",
+    "build": "esbuild frontend/src/panel.ts --bundle --minify --format=iife --target=es2022 --charset=utf8 --legal-comments=inline --outfile=custom_components/dlrg_duelmen/assets/dlrg-workspace.js",
+    "test:rust": "cargo test --manifest-path dlrg_duelmen_beta/Cargo.toml --locked"
   },
   "devDependencies": {
-    "jsdom": "26.1.0"
-  }
+    "esbuild": "0.28.2",
+    "jsdom": "26.1.0",
+    "typescript": "7.1.2"
+  },
+  "dependencies": {
+    "lit": "3.3.3"
+  },
+  "version": "0.4.0b1"
 }
