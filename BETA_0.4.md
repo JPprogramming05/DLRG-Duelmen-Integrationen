@@ -1,6 +1,9 @@
 # Beta 0.4 installieren und zurückwechseln
 
-Versionskennung: **0.4.0b2**. Grundlage ist der vorhandene Stand **0.3.2**.
+Versionskennung: **0.4.0b3**. Grundlage ist der vorhandene Stand **0.3.2**.
+
+In b3 ist der Start der DLRG-Seitenleistenansicht korrigiert: Das Panel nimmt die Home-Assistant-Verbindung bereits vor dem Einfügen in die Seite an. Der bisher mögliche Fehler bei `querySelectorAll` entfällt. Nach dem Update Home Assistant neu starten und die Seite bei Bedarf mit Strg+F5 neu laden. Ein separates Hotfix-Skript ist für b3 nicht erforderlich.
+
 Diese Beta wurde mit simulierten Anbieterdaten und einem echten lokalen Rust-Prozess getestet.
 Der Betrieb auf eurem HA-Rechner und an euren Displays muss noch erprobt werden.
 

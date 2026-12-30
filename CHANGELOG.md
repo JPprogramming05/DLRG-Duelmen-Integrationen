@@ -1,3 +1,9 @@
+# 0.4.0b3
+
+- Leere DLRG-Seitenleistenansicht behoben: Home Assistant kann die Verbindung vor dem Einfügen des Panels in die Seite setzen, ohne dass der Zugriff auf den noch fehlenden Render-Bereich abbricht.
+- Panel und enthaltene Karten erhalten beim ersten Rendern sowie bei späteren Zustandsänderungen die Home-Assistant-Verbindung. Regressionstests bilden die Startreihenfolge und das erneute Einfügen des Panels nach.
+- Frontend neu gebaut und Ressourcen-Version auf 0.4.0b3 erhöht. Der optionale Rust-Dienst bleibt unverändert auf App-Version 0.4.0b1.
+
 # 0.4.0b2
 
 - Samsung MDC: Modell- und eingangsabhängige GET-Erkennung mit begrenzten Abfrageblöcken, auch bei Displays, die beim Start ausgeschaltet sind.

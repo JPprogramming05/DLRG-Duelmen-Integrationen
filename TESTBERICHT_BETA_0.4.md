@@ -54,3 +54,17 @@ Standby-Start, explizite Schreibaktionen und Wiedererkennung ohne SET-Befehle ab
 Der Rust-Dienst bleibt auf 0.4.0b1; die GitHub-CI führt weiterhin sämtliche Tests
 einschließlich der Rust- und Container-Prüfungen aus. Echte Flip-Modelle in der
 Wache konnten nicht getestet werden.
+
+## Panel-Start 0.4.0b3
+
+Am 30.12.2026 auf dem GitHub-Stand 0.4.0b2 geprüft: TypeScript-Typprüfung,
+Frontend-Build und sämtliche 47 Frontend-Tests bestanden. Der neue Regressionstest
+setzt die HA-Eigenschaften vor dem Einfügen des Panels in die Seite. Mit dem
+unveränderten b2-Bundle bricht er mit demselben `querySelectorAll`-Fehler wie im
+Browser ab; mit dem Fix prüft er das erste Rendern einer JET-Karte, nachfolgende
+Zustandsänderungen und das Entfernen und erneute Einfügen des Panels.
+
+Die Anbieteranbindungen, Python-Laufzeitlogik, gespeicherten Datenformate und der
+Rust-Dienst wurden gegenüber b2 nicht geändert. Die Veröffentlichung erfolgt
+über die vorhandene GitHub-CI erst nach deren vollständigen Prüfungen. Ein Test
+auf der laufenden Home-Assistant-Installation der Wache fand hier nicht statt.

@@ -30,7 +30,9 @@ export class WorkspacePanel extends LitElement {
     const changed = this._hass?.user?.is_admin !== value.user?.is_admin;
     this._hass = value;
     if (!value.user?.is_admin && this._tab === "settings") this._tab = "overview";
-    for (const card of this.renderRoot.querySelectorAll<DLRGCard>("dlrg-statistics-card,dlrg-next-event-card")) {
+    // HA assigns hass before connecting the element; Lit creates renderRoot
+    // in connectedCallback. Card refs receive the saved hass on first render.
+    for (const card of this.renderRoot?.querySelectorAll<DLRGCard>("dlrg-statistics-card,dlrg-next-event-card") ?? []) {
       card.hass = value;
     }
     if (!this._loaded || changed) void this.load();
